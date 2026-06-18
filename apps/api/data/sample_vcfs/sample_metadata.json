@@ -1,0 +1,80 @@
+{
+  "samples": [
+    {
+      "filename": "sample_high_risk_sa.vcf",
+      "sample_key": "high_risk_sa",
+      "display_name": "High-Risk South Asian Profile",
+      "description": "CYP2C19 Poor Metabolizer (*2/*2) with NAT2 Slow Acetylator and HLA-B*15:02 heterozygous carrier. SLCO1B1 *1/*5 (moderate statin risk). ~85% South Asian ancestry signal.",
+      "expected_phenotypes": {
+        "CYP2C19": "poor_metabolizer",
+        "NAT2": "slow_acetylator",
+        "HLA-B": "hla_b_1502_carrier",
+        "SLCO1B1": "decreased_function_carrier",
+        "CYP2D6": "normal_metabolizer",
+        "CYP2C9": "normal_metabolizer",
+        "VKORC1": "normal",
+        "TPMT": "normal_metabolizer"
+      },
+      "expected_high_concern_drugs": [
+        "clopidogrel",
+        "isoniazid",
+        "rifampicin",
+        "carbamazepine",
+        "simvastatin",
+        "atorvastatin"
+      ],
+      "ancestry_confidence_range": [
+        0.8,
+        0.95
+      ]
+    },
+    {
+      "filename": "sample_standard_sa.vcf",
+      "sample_key": "standard_sa",
+      "display_name": "Standard South Asian Profile",
+      "description": "CYP2C19 Intermediate Metabolizer (*1/*2) with CYP2D6 Poor Metabolizer (*4/*4). NAT2 Rapid Acetylator. ~90% South Asian ancestry signal.",
+      "expected_phenotypes": {
+        "CYP2C19": "intermediate_metabolizer",
+        "CYP2D6": "poor_metabolizer",
+        "NAT2": "rapid_acetylator",
+        "HLA-B": "normal",
+        "SLCO1B1": "normal_function",
+        "CYP2C9": "normal_metabolizer",
+        "VKORC1": "intermediate",
+        "TPMT": "normal_metabolizer"
+      },
+      "expected_high_concern_drugs": [
+        "clopidogrel",
+        "codeine",
+        "tramadol",
+        "tamoxifen",
+        "ondansetron"
+      ],
+      "ancestry_confidence_range": [
+        0.85,
+        0.95
+      ]
+    },
+    {
+      "filename": "sample_normal.vcf",
+      "sample_key": "normal",
+      "display_name": "Normal (All Wild-Type) Profile",
+      "description": "All pharmacogenes at *1/*1 (normal metabolizer). Mixed ancestry signal (~50% SAS) to test ambiguous ancestry handling.",
+      "expected_phenotypes": {
+        "CYP2C19": "normal_metabolizer",
+        "CYP2D6": "normal_metabolizer",
+        "NAT2": "rapid_acetylator",
+        "HLA-B": "normal",
+        "SLCO1B1": "normal_function",
+        "CYP2C9": "normal_metabolizer",
+        "VKORC1": "normal",
+        "TPMT": "normal_metabolizer"
+      },
+      "expected_high_concern_drugs": [],
+      "ancestry_confidence_range": [
+        0.4,
+        0.65
+      ]
+    }
+  ]
+}

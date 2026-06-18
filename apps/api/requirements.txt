@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+alembic
+asyncpg
+psycopg2-binary
+python-multipart
+pandas
+google-genai
+python-dotenv
+pydantic
+httpx
+aiofiles
+weasyprint

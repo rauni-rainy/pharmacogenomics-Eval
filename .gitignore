@@ -61,3 +61,12 @@ Thumbs.db
 # IDEs
 .vscode/
 .idea/
+
+# Local exports and private inputs
+/demo-inputs/
+*.tsv
+/.venv/
+/reports/
+
+# Track the Next.js TypeScript utilities even with Python lib/ exclusions.
+!apps/web/src/lib/

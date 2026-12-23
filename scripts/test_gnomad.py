@@ -13,6 +13,7 @@ payload = {
     "variables": {"variantId": "10-94780544-A-G", "datasetId": "gnomad_r4"}
 }
 
-res = httpx.post('https://gnomad.broadinstitute.org/api', json=payload)
-print(res.status_code)
-print(res.text)
+if __name__ == "__main__":
+    res = httpx.post('https://gnomad.broadinstitute.org/api', json=payload)
+    print(res.status_code)
+    print(res.text)

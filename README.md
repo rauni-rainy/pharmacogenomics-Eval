@@ -31,6 +31,32 @@ I believe in separating what works **today** from what I am **building next** �
 
 ---
 
+## Live Screenshots
+
+Captured directly from the isolated Docker Compose stack (`compose.demo.yaml`, PostgreSQL 16 + FastAPI + Next.js, `pgx-evidence-1`, digest prefix `74dbd6d1c407`) in headless Chrome with zero console or page errors:
+
+### 1. Landing Page — Medication Topics Loaded from PostgreSQL
+![Prakriti landing page showing the five medication topics loaded from PostgreSQL](docs/screenshots/home.png)
+
+### 2. Isoniazid Panel Gap & Published South Asian Genotype Counts
+An intentionally incomplete 5-marker TB assay inventory flags `rs1799930` as `excluded` (`5 / 6 in panel`), displays the ExAC comparison bars separately, and lets reviewers verify the raw Andhra Pradesh Table 3 genotype counts (`38/92 = 41.304%` for Reddy).
+![Panel review for Isoniazid showing 5 of 6 markers included, rs1799930 excluded, ExAC comparison bars, and Andhra Pradesh Table 3 counts](docs/screenshots/panel-isoniazid.png)
+
+### 3. Clopidogrel — Missing Evidence vs. Panel Design
+All three `CYP2C19` sites are on the assay (`3 / 3 in panel`), yet `rs4986893` was not observed (`2 / 3 observed`). The example pattern is explicitly withheld instead of assuming reference.
+![Panel review for Clopidogrel showing 3 of 3 markers included, 2 of 3 observed, rs4986893 missing, and pattern withheld](docs/screenshots/panel-clopidogrel-missing.png)
+
+### 4. Report View — Unresolved Phase Fails Closed
+All 18 synthetic sites were observed (`18 / 18 sites`), yet `CYP2C19` carries two changed sites (`rs4244285` and `rs4986893`). Prakriti withholds the `CYP2C19` pattern rather than guessing phase, while showing the single-site `CYP2C9` `*2/*2` example independently.
+![Report view for the unresolved-phase synthetic sample showing 18 of 18 sites observed and CYP2C19 pattern withheld](docs/screenshots/report-unresolved.png)
+
+### 5. Mobile Responsive View (`390px`)
+Checked at `390×844` with zero horizontal overflow:
+
+<img src="docs/screenshots/panel-mobile.png" alt="Mobile view of Isoniazid panel review at 390px width" width="320" />
+
+---
+
 ## Run the Demo
 
 With Docker Desktop running in Linux container mode, run this from the repository root:

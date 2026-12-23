@@ -7,7 +7,7 @@ export default function EvidenceCard({ item }: { item: Gene }) {
   return <article className="surface">
     <div className="spread"><h2>{item.gene}</h2><span className="code">{count} / {item.observations.length} sites</span></div>
     <h3 className={withheld ? "amber" : matched ? "teal" : "muted"}>
-      {matched ? item.phenotype + " · " + item.diplotype : withheld ? "Pattern withheld" : "Coverage only"}
+      {matched ? "Example · " + item.phenotype + " · " + item.diplotype : withheld ? "Pattern withheld" : "Coverage only"}
     </h3>
     <p>{item.explanation}</p>
     <div className="scroll">

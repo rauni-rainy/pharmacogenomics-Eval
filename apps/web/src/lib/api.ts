@@ -31,7 +31,7 @@ export const report = z.object({
 export const lookup = z.object({
   items: z.array(z.object({
     query: z.string(), state: z.enum(["unsupported","insufficient_evidence","reference_only"]),
-    gene: z.string().nullable(), source: citation.nullable(),
+    gene: z.string().nullable(), source: citation.nullable(), drug:z.string().optional(), coverage:z.string().optional(),
   })).min(1), message: z.string(),
 });
 export type Report = z.infer<typeof report>;
@@ -50,3 +50,33 @@ export async function request<T>(path: string, schema: z.ZodType<T>, init?: Requ
 export function message(e: unknown) {
   return e instanceof Error ? e.message : "Request failed. Try again.";
 }
+
+export const catalog = z.object({
+  release:z.string(), digest:z.string().length(64), storage:z.enum(["postgres","bundled"]),
+  topics:z.array(z.object({
+    drug:z.string(), genes:z.array(z.string()), markers:z.array(z.string()).min(1),
+    category:z.string(), source:citation,
+  })).min(1),
+});
+const count = z.number().int().nonnegative();
+export const review = z.object({
+  release:z.string(), digest:z.string().length(64), drug:z.string(), scope:z.string(),
+  context:z.string(), limit:z.string(), source:citation, citation:z.string(),
+  group_source:citation, group_citation:z.string(), sample:z.string().nullable(),
+  status:z.enum(["inventory_only","incomplete","unresolved","example_pattern","coverage_only"]),
+  included:count, total:count, observed:count.nullable(), outside_topic:count, duplicates:count,
+  sites:z.array(z.object({
+    rsid:z.string(), gene:z.string(), ref:z.string(), alt:z.string(), position:z.string(),
+    state:z.string(), genotype:z.string().nullable(),
+    comparison:report.shape.comparisons.element.nullable(),
+    groups:z.array(z.object({
+      label:z.string(),ref:count,het:count,alt:count,people:count,copies:count,
+      denominator:count,frequency:z.number().min(0).max(1),
+    })),
+  })).min(1),
+  patterns:z.array(z.object({gene:z.string(),pattern:z.string(),phenotype:z.string()})),
+  warning:z.string(),
+});
+export type Review = z.infer<typeof review>;
+export type Catalog = z.infer<typeof catalog>;
+export type Samples = z.infer<typeof samples>;

@@ -34,7 +34,7 @@ function ReferenceLookup({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   return <section className="surface">
     <p className="eyebrow">Evidence library</p><h2>Look up a medication reference</h2>
-    <p>Try clopidogrel or ibuprofen. This lookup only links to published research. It cannot check medication safety.</p>
+    <p>Use an exact generic name or browse the medication list in Panel review. This lookup cannot check medication safety.</p>
     <form className="actions" onSubmit={async e => {
       e.preventDefault();
       const term = new FormData(e.currentTarget).get("topic");
@@ -51,8 +51,9 @@ function ReferenceLookup({ id }: { id: string }) {
     </form>
     {error && <p role="alert">Lookup unavailable. {error}</p>}
     {result?.items.map(item => <div key={item.query} role="status">
-      <p>{{unsupported:"Outside this reference set. No assessment is available.",insufficient_evidence:"Sample evidence is insufficient to resolve this pattern.",reference_only:"Reference available for this gene. No medication assessment was performed."}[item.state]}</p>
-      {item.source && <a href={item.source} className="textlink" target="_blank" rel="noreferrer">{item.gene} guideline ↗</a>}
+      <p>{{unsupported:"Outside this reference set. No assessment is available.",insufficient_evidence:"Sample evidence is insufficient to resolve a clinical result. Review coverage and limitations.",reference_only:"Reference available for this gene. No medication assessment was performed."}[item.state]}</p>
+      {item.source && <a href={item.source} className="textlink" target="_blank" rel="noreferrer">{item.gene} publication ↗</a>}
+      {item.drug && <p><Link className="textlink" href={"/panel?sample=" + encodeURIComponent(id) + "&drug=" + encodeURIComponent(item.drug)}>Review {item.drug} markers →</Link></p>}
     </div>)}
   </section>;
 }
@@ -76,6 +77,7 @@ function ReportView({ id }: { id:string }) {
     <p className="eyebrow">{data.sample_key ? "Synthetic sample" : "Local session · expires in 15 minutes"} / GRCh38 / {data.version}</p>
     <div className="spread"><h1>{data.title}</h1><a className="secondary" href={"/api/report/" + encodeURIComponent(id) + "/pdf"}>Download PDF ↓</a></div>
     <p>{data.limitation}</p>
+    <Link className="textlink" href={"/panel?sample=" + encodeURIComponent(id)}>Review this sample by medication →</Link>
     {data.sample_key ? <nav className="actions" aria-label="Compare synthetic inputs">
       {[["complete","Complete"],["missing","Missing site"],["ambiguous","Unresolved phase"],["reference","All reference"]].map(([key,label]) =>
         <Link key={key} href={"/report/" + key} className="secondary" aria-current={key === id ? "page" : undefined}>{label}</Link>

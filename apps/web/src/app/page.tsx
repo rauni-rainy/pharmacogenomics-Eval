@@ -1,38 +1,48 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { catalog, request, message, type Catalog } from "@/lib/api";
+
+function Topics() {
+  const [data, setData] = useState<Catalog | null>(null);
+  const [error, fail] = useState("");
+  useEffect(() => {
+    const ctrl = new AbortController();
+    request("panel/catalog", catalog, {signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(12000)])})
+      .then(d => { if (!ctrl.signal.aborted) setData(d); })
+      .catch(e => { if (!ctrl.signal.aborted) fail(message(e)); });
+    return () => ctrl.abort();
+  }, []);
+  return <section className="preview">
+    <div className="spread"><span className="eyebrow">Explore by medication</span><span className="code">GRCh38</span></div>
+    {error ? <p role="alert">Catalog unavailable. {error}</p> : !data && <p role="status">Loading evidence…</p>}
+    {data?.topics.map(t => <Link className="topicline" key={t.drug} href={"/panel?drug=" + encodeURIComponent(t.drug)}>
+      <span>{t.drug}<small>{t.category}</small></span><span className="code">{t.genes.join(" + ")} ↗</span>
+    </Link>)}
+    {data && <p className="small">Source-linked research · {data.release}</p>}
+  </section>;
+}
 
 export default function LandingPage() {
   return <main className="wrap">
     <div className="hero">
       <div>
         <p className="eyebrow">Pharmacogenomics &nbsp; / &nbsp; South Asia</p>
-        <h1>One missing site.<br/><em>A different answer.</em></h1>
-        <p className="intro">Explore a synthetic genetic panel. Remove one observation to see why a result gets withheld, then compare published allele frequencies across three cohorts.</p>
+        <h1>What does your<br/><em>panel miss?</em></h1>
+        <p className="intro">Compare a genetic test’s marker list with published drug research. Explore South Asian allele frequencies and see where a sample leaves questions unanswered.</p>
         <div className="actions">
-          <Link className="primary" href="/report/complete">Explore the panel &nbsp; →</Link>
-          <Link className="secondary" href="/upload">Choose a sample</Link>
+          <Link className="primary" href="/panel">Review a panel &nbsp; →</Link>
+          <Link className="secondary" href="/upload">Try a synthetic sample</Link>
         </div>
-        <p className="small">No account, API key or personal genome required.</p>
+        <p className="small">Use public marker IDs or synthetic examples. Keep personal data private.</p>
       </div>
-      <section className="preview">
-        <div className="spread"><span className="eyebrow">Synthetic example</span><span className="code">GRCh38</span></div>
-        <h2>CYP2C19</h2>
-        <p className="muted">Three required observations</p>
-        <div className="markers">
-          {["rs12248560","rs4986893","rs4244285"].map((rs,i) =>
-            <div key={rs} className={i===1?"lost":""}><span>{rs}</span>
-              <b>{["C/C", "—", "G/A"][i]}</b><small>{i===1?"Missing":"Observed"}</small>
-            </div>
-          )}
-        </div>
-        <h3 className="amber">Pattern withheld</h3>
-        <p>Without the middle site the panel cannot distinguish all supported patterns.</p>
-        <Link className="textlink" href="/report/missing">Inspect the missing evidence →</Link>
-      </section>
+      <Topics/>
     </div>
     <section className="explain">
-      <article><span className="eyebrow">01 / Observations</span><h2>18 sites</h2><p>See reference alleles, observed bases and missing calls across seven genes.</p></article>
-      <article><span className="eyebrow">02 / Interpretation</span><h2>2 limited models</h2><p>Inspect CYP2C19 and CYP2C9 example patterns. Five other genes show coverage only.</p></article>
-      <article><span className="eyebrow">03 / Context</span><h2>3 cohorts</h2><p>Compare South Asian, East Asian and non-Finnish European study frequencies independently of each sample.</p></article>
+      <article><span className="eyebrow">01 / Study design</span><h2>Check the assay</h2><p>Which sites from Indian tuberculosis research are in a panel? Start with isoniazid and compare NAT2 markers.</p></article>
+      <article><span className="eyebrow">02 / Missing evidence</span><h2>Test the sample</h2><p>Compare complete and incomplete examples. A marker can be on the assay even if the file lacks an acceptable call.</p><Link className="textlink" href="/report/missing">Inspect a missing site →</Link></article>
+      <article><span className="eyebrow">03 / Population context</span><h2>Trace the numbers</h2><p>Recalculate allele frequencies from study counts and follow the source links. Group frequencies never change a sample’s result.</p></article>
     </section>
   </main>;
 }

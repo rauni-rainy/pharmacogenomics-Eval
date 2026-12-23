@@ -8,6 +8,7 @@ from services.file_parsers import FileTypeDetector, VCFParser, TwentyThreeMePars
 from services.panel import PANEL, BY_GENE
 from services.llm_interpreter import summarize
 from services.samples import SAMPLES, sample_text
+from services.evidence import BUNDLED
 from services.south_asian_calibrator import comparison_rows
 
 VERSION = "panel-2.0"
@@ -68,7 +69,7 @@ class Report(Schema):
     comparisons: list[Comparison]
 
 
-def analyze(path, *, sample_key=None):
+def analyze(path, *, sample_key=None, catalog=BUNDLED):
     file_type = FileTypeDetector().detect(path)
     if file_type not in ("vcf", "23andme"):
         raise ValueError("Expected single-sample VCF or forward-strand TSV")
@@ -95,10 +96,10 @@ def analyze(path, *, sample_key=None):
         title=SAMPLES[sample_key][0] if sample_key else "Local panel",
         sample_key=sample_key, file_type=file_type, summary=summarize(genes),
         observed=len(variants), required=len(PANEL), gene_results=genes,
-        comparisons=list(comparison_rows()),
+        comparisons=list(comparison_rows(catalog)),
     )
 
 
-def demo_report(key: str) -> Report:
+def demo_report(key: str, *, catalog=BUNDLED) -> Report:
     from io import BytesIO
-    return analyze(BytesIO(sample_text(key).encode()), sample_key=key)
+    return analyze(BytesIO(sample_text(key).encode()), sample_key=key, catalog=catalog)

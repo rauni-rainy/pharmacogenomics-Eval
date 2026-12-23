@@ -34,6 +34,22 @@ jobs:
       - name: Apply migrations on an empty database
         working-directory: apps/api
         run: python -m alembic upgrade head
+      - name: Seed and reload the reviewed public evidence twice
+        working-directory: apps/api
+        run: |
+          python -m data.release
+          python -m data.release
+          python - <<'PY'
+          from fastapi.testclient import TestClient
+          from main import create_app
+          from services.evidence import BUNDLED
+          with TestClient(create_app(storage="postgres")) as api:
+              result = api.get("/panel/catalog").json()
+              assert result["storage"] == "postgres"
+              assert result["digest"] == BUNDLED.digest
+              res = api.post("/panel/review", json={"drug":"isoniazid","session_id":"missing"})
+              assert res.json()["observed"] == 6
+          PY
       - name: Check scoped, repeated and full panel imports
         run: |
           python scripts/seed_pgx_variants.py --gene CYP2C19
@@ -76,3 +92,27 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit --incremental false
       - run: npm run build
+
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      PRAKRITI_DEMO_PORT: "3194"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Start the isolated demo with PostgreSQL
+        run: docker compose -f compose.demo.yaml up --build -d --wait --wait-timeout 180
+      - name: Exercise the production proxy in Chromium
+        run: |
+          npm install --prefix scripts --no-save --package-lock=false playwright@1.60.0
+          node scripts/node_modules/playwright/cli.js install --with-deps chromium
+          node scripts/browser_smoke.cjs --compose
+      - name: Collect container diagnostics on failure
+        if: failure()
+        run: docker compose -f compose.demo.yaml logs --tail=100
+      - name: Stop the demo
+        if: always()
+        run: docker compose -f compose.demo.yaml down

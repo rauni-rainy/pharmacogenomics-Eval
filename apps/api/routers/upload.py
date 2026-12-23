@@ -142,7 +142,7 @@ async def finalize(body: Finalize, request: Request):
             try:
                 with BytesIO(b"".join(job.chunks[i] for i in range(job.count))) as raw:
                     job.chunks.clear()
-                    job.report = await run_in_threadpool(analyze, raw)
+                    job.report = await run_in_threadpool(analyze, raw, catalog=request.app.state.library)
                 job.status = "complete"
             except ValueError:
                 raise HTTPException(422, "Invalid or unsupported input. Check assembly, format and sample count.")

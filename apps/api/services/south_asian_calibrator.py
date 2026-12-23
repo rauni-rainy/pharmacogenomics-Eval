@@ -1,30 +1,27 @@
-"""Published cohort observations. Never inputs to a personal result."""
-from services.panel import PANEL
-
-# Table 1 reports rounded allele frequencies. The header lists cohort sizes,
-# not per-site allele numbers. Do not manufacture counts from rounded values.
-REFERENCE = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6200732/"
-COHORTS = (
-    ("SAS", "South Asian", 8256),
-    ("NFE", "Non-Finnish European", 33370),
-    ("EAS", "East Asian", 4327),
-)
-FREQUENCIES = {
-    "rs4244285": ("A", (0.34, 0.15, 0.31)),
-    "rs4986893": ("A", (0.004, 0.000, 0.07)),
-    "rs1799853": ("T", (0.05, 0.13, 0.00035)),
-}
+"""Read each published series separately. No ancestry or effect estimates."""
+from services.evidence import BUNDLED
+from services.panel import RESEARCH_SITES
 
 
-def comparison_rows():
-    for rsid, (allele, values) in FREQUENCIES.items():
-        if allele != PANEL[rsid].alt:
-            raise ValueError("Reference allele mismatch")
+def comparison_rows(catalog=BUNDLED):
+    study = catalog.exac
+    for row in study.rows:
         yield {
-            "gene": PANEL[rsid].gene, "rsid": rsid, "allele": allele,
-            "source": REFERENCE, "label": "ExAC cohorts · Table 1 · 2018",
-            "cohorts": [
-                {"id": code, "label": label, "cohort_size": size, "frequency": frequency}
-                for (code, label, size), frequency in zip(COHORTS, values, strict=True)
-            ],
+            "gene": RESEARCH_SITES[row.rsid].gene, "rsid": row.rsid, "allele": row.allele,
+            "source": study.url, "label": study.citation,
+            "cohorts": [dict(id=c.id, label=c.label, cohort_size=c.n,
+                             frequency=row.frequencies[c.id]) for c in study.cohorts],
         }
+
+
+def genotype_rows(study, rsid):
+    row = next((r for r in study.rows if r.rsid == rsid), None)
+    if row is None:
+        return []
+    results = []
+    for label, (ref, het, alt) in zip(study.groups, row.counts, strict=True):
+        n = ref + het + alt
+        results.append(dict(label=label, ref=ref, het=het, alt=alt, people=n,
+                            copies=het + 2 * alt, denominator=2 * n,
+                            frequency=(het + 2 * alt) / (2 * n)))
+    return results

@@ -11,7 +11,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return <html lang="en"><body>
     <header className="mast wrap">
       <Link href="/" className="wordmark"><span aria-hidden="true">✳</span> Prakriti</Link>
-      <nav><Link href="/report/complete">Explorer</Link><Link href="/upload">Samples</Link></nav>
+      <nav><Link href="/panel">Panel review</Link><Link href="/report/complete">Report</Link><Link href="/upload">Samples</Link></nav>
     </header>
     {children}
     <footer className="wrap">Educational use only · No medication safety or ancestry assessment</footer>

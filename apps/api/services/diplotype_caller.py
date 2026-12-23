@@ -17,11 +17,11 @@ MARKERS = {
 # establish a pair of star alleles without a supported phasing model.
 PATTERNS = {
     "CYP2C19": {
-        "*1/*1": "normal", "*1/*2": "intermediate", "*1/*3": "intermediate",
-        "*2/*2": "poor", "*3/*3": "poor", "*1/*17": "rapid", "*17/*17": "ultra_rapid",
+        "REF/REF": "normal", "REF/*2": "intermediate", "REF/*3": "intermediate",
+        "*2/*2": "poor", "*3/*3": "poor", "REF/*17": "rapid", "*17/*17": "ultra_rapid",
     },
     "CYP2C9": {
-        "*1/*1": "normal", "*1/*2": "intermediate", "*1/*3": "intermediate",
+        "REF/REF": "normal", "REF/*2": "intermediate", "REF/*3": "intermediate",
         "*2/*2": "intermediate", "*3/*3": "poor",
     },
 }
@@ -64,11 +64,11 @@ def assess(gene, variants):
         alleles.extend([label] * call.genotype.count(site.alt))
     if len(set(alleles)) > 1:
         return DiplotypeResult(gene, "indeterminate", "Multiple changed sites require haplotype resolution.")
-    diplotype = "/".join(["*1"] * (2 - len(alleles)) + alleles)
+    diplotype = "/".join(["REF"] * (2 - len(alleles)) + alleles)
     phenotype = PATTERNS[gene][diplotype] + "_metabolizer"
     return DiplotypeResult(
         gene, "panel_pattern",
-        "A limited pattern match. Other variants and structural changes were not assessed.",
+        "Example only. REF denotes reference bases at the tested sites. Other alleles and structural changes remain unresolved.",
         phenotype=phenotype, diplotype=diplotype,
     )
 

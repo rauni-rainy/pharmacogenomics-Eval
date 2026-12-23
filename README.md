@@ -1,37 +1,74 @@
 # Prakriti
 
-**A synthetic pharmacogenomics evidence explorer with South Asian population context.** Remove one observation from a sample and see exactly why a result disappears. Inspect the original bases, download the source fixture and compare allele frequencies across three published cohorts.
+**Check whether a genetic test covers the markers used in a pharmacogenomics study.** Start with a public list of rsIDs, select a medication and inspect what the assay leaves out. Add a synthetic sample to distinguish sites offered by the test from genotypes that were actually observed.
 
-This is an educational software project. Use synthetic fixtures only. It has no clinical validation and provides no treatment, medication safety, dosing or ancestry assessment.
+Prakriti is for research education and panel comparison. It does not diagnose, predict personal risk or ancestry, prescribe, or establish whether a medication is safe. Keep personal genomes out of the demo.
 
-## Try the central experiment
+## Run the submission
 
-After starting both services, open [the complete sample](http://127.0.0.1:3000/report/complete). Switch between the four controls and inspect the CYP2C19 evidence.
-
-| Control | Accepted sites | CYP2C19 example | What changed |
-|---|---:|---|---|
-| Complete | 18/18 | `*1/*2` | One observed alternate base at rs4244285 |
-| Missing site | 17/18 | Withheld | rs4986893 is absent. The parser never fills it with a reference call. |
-| Unresolved phase | 18/18 | Withheld | Two changed sites exceed the model's scope even at full coverage. |
-| Reference panel | 18/18 | `*1/*1` | Each site has an explicit reference genotype. |
-
-The report evaluates two limited example models, CYP2C19 and CYP2C9. NAT2, TPMT, SLCO1B1, VKORC1 and an unverified synthetic HLA-B proxy show observations only. A coverage count includes the synthetic proxy. The [methods and evidence](CLINICAL_METHODOLOGY.md) explain the assumptions, sources and missing validation.
-
-## Run locally
-
-Use Python 3.12 and Node.js 22 with npm. Install dependencies once. The demo then runs locally without a database, cloud key, external model or reference download. Leave `PRAKRITI_LOCAL_TOKEN` unset. The legacy `.env.example` is unnecessary for this demo.
-
-In the repository root, create and activate a virtual environment. In PowerShell use `.\.venv\Scripts\Activate.ps1` after the first command in place of the POSIX activation line.
+With Docker Desktop running in Linux container mode, run this from the repository root.
 
 ```sh
-python -m venv .venv
-source .venv/bin/activate
+docker compose -f compose.demo.yaml up --build -d --wait
+```
+
+Open [Prakriti](http://127.0.0.1:3000) or [start with the isoniazid study](http://127.0.0.1:3000/panel?drug=Isoniazid). The first build downloads the base images and dependencies. No cloud keys are required. Set `PRAKRITI_DEMO_PORT` before starting if port 3000 is busy.
+
+The isolated Compose project starts PostgreSQL 16, applies the migrations, imports a versioned public evidence snapshot and checks it before serving requests. The Next.js server proxies requests to FastAPI. Only the loopback web port is exposed. File uploads are disabled. To stop, run `docker compose -f compose.demo.yaml down`. The public evidence volume persists.
+
+## Two-minute walkthrough
+
+1. **Look for gaps in a TB research panel.** Select Isoniazid and keep “Marker list only”. Open “Paste a panel’s marker IDs” and enter this deliberately incomplete assay inventory.
+
+   ```text
+   rs1041983, rs1801280, rs1799929, rs1208, rs1799931
+   ```
+
+   Prakriti finds five of the six markers compared in the [2025 Indian TB study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11948353/). The excluded marker is rs1799930. An identifier list contains no genotype or phenotype information.
+
+2. **Trace a frequency to its denominator.** Select rs1799930. The ExAC comparison and the Andhra Pradesh genotype counts come from separate studies. In the first row of [Table 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC4785517/), 17 GG, 20 GA and 9 AA observations yield 38 A copies out of 92. Inspect the other rows, then export the review as JSON. A marker's frequency cannot establish a drug effect.
+3. **Separate missing evidence from incomplete panel design.** Reset to topic sites, choose Clopidogrel and select “Synthetic · Complete panel”. Uncheck rs4986893 and the example pattern disappears. Reset again and select “Synthetic · Missing site”. All three sites are on the assay but only two were observed. “Unresolved phase” has all three observations and still withholds the pattern.
+4. **Inspect the supporting records.** Open the original report for the per-gene observations, linked sources and PDF. The PDF describes the original sample. The JSON export records the panel comparison, evidence release and digest, including any exclusions.
+
+## What is measured
+
+| Question | Evidence | Boundary |
+|---|---|---|
+| Which studied markers are on my assay? | Intersection of a supplied inventory with the medication’s reviewed marker set | This is coverage of selected study sites, never clinical sensitivity. |
+| Which observations can be used? | One single-sample GRCh38 VCF, gzip VCF or synthetic forward-strand TSV | Absent, excluded, mismatched and filtered records stay distinct. |
+| Can an example pattern be shown? | Two restricted models for CYP2C19 and CYP2C9 | REF describes observed reference bases only. Other star alleles and structural variants remain unresolved. |
+| How frequent was the allele in the cited cohorts? | Eight ExAC comparison rows and genotype counts for three NAT2 markers across six study groups | No pooling, ancestry score or personal risk adjustment. |
+
+[Reference data](apps/api/data/evidence.json) includes five curated medication topics. The catalog supplies the medication list, sources and study sites. Coverage, accepted genotypes, exclusions, counts, frequencies from genotype totals and example patterns are computed for the request. An absent frequency row is reported as unavailable. See [methods and sources](CLINICAL_METHODOLOGY.md) for scope and limitations.
+
+## Engineering
+
+- [Parsers](apps/api/services/file_parsers.py) stream bounded input and reconcile identity and bases to a [GRCh38 demonstration panel](apps/api/services/panel.py).
+- [Evidence validation](apps/api/services/evidence.py) checks marker identity, test allele, cohort alignment, duplicates and denominators. [Release loading](apps/api/data/release.py) rejects a changed or missing snapshot in PostgreSQL mode. The server reads that snapshot at startup. It never writes sample data to the research tables.
+- [Panel review](apps/api/services/panel_review.py) joins those sources with the selected assay and optional report. [FastAPI](apps/api/routers/panel.py) serves the catalog and comparisons. The [Next.js client](apps/web/src/app/panel/page.tsx) checks responses using Zod and exports the current result.
+- [CI](.github/workflows/ci.yml) runs unit and API tests, migrates an empty PostgreSQL database, repeats imports, builds the client and exercises the Docker stack through Chromium.
+
+### Example API request
+
+In Docker mode, open [the catalog](http://127.0.0.1:3000/api/panel/catalog) or send the following JSON to `POST /api/panel/review`. Omit `session_id` for inventory-only review. An omitted or null `markers` field requests the full topic set. An empty list deliberately includes no sites.
+
+```json
+{"drug":"Clopidogrel","markers":["rs4244285","rs4986893","rs12248560"],"session_id":"missing"}
+```
+
+This returns `included=3`, `observed=2`, `status=incomplete` and an empty pattern list. Each site has a reason. The API accepts up to 10,000 public rsIDs. Counts of duplicate and out-of-scope identifiers are returned separately. Use only public inventory IDs.
+
+## Run without Docker
+
+Use Python 3.12 and Node.js 22. In the repository root, create a virtual environment with `python -m venv .venv`. Activate it with `.\.venv\Scripts\Activate.ps1` on Windows or `source .venv/bin/activate` on macOS or Linux.
+
+```sh
 python -m pip install -r apps/api/requirements-dev.txt
 cd apps/api
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-In a second terminal from the repository root, start the web app.
+From the repository root in a second terminal, start the web app.
 
 ```sh
 cd apps/web
@@ -39,35 +76,24 @@ npm ci
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open [Prakriti](http://127.0.0.1:3000), [API documentation](http://127.0.0.1:8000/docs) or the [missing-site JSON](http://127.0.0.1:8000/report/missing). The web app proxies `/api/*` to FastAPI. [Web setup](apps/web/README.md) covers the optional API base URL and production build.
+[The web app](http://127.0.0.1:3000) and [API docs](http://127.0.0.1:8000/docs) are available locally. The default API uses the same bundled release without external services. No `.env` file is necessary.
 
-## How the evidence flows
+## Verify the claims
 
-1. The [fixture generator](apps/api/services/samples.py) builds the same VCF and TSV records offered for download. No ignored genome files are required.
-2. The [parsers](apps/api/services/file_parsers.py) stream plain or gzip data, verify the declared assembly and match observations to a fixed [panel](apps/api/services/panel.py). Missing, rejected and explicit reference observations remain separate.
-3. The [pattern matcher](apps/api/services/diplotype_caller.py) returns a limited pattern, an indeterminate result with reasons, or coverage only.
-4. A [typed report](apps/api/services/analysis_pipeline.py) supplies the JSON API and PDF. The Next.js client validates JSON with Zod. The summary uses deterministic counts. The study table stays identical across samples.
-
-The evidence lookup recognizes the exact topics `clopidogrel` and `ibuprofen` after trimming and case folding. The states are `reference_only`, `insufficient_evidence` and `unsupported`. No state means a medication is safe.
-
-## Reproduce the checks
-
-From the repository root with the Python environment active, run the following.
+With the virtual environment active, run from the repository root.
 
 ```sh
 python -m pytest -q
 python -I -S scripts/audit_panel.py
+python scripts/compare_published.py
 python -I -S scripts/audit_panel.py --benchmark
 python scripts/generate_sample_vcfs.py --out demo-inputs
 ```
 
-The audit preserves 21 checks from the review of [035a70b](https://github.com/rauni-rainy/pharmacogenomics-Eval/commit/035a70b163b90c3c3f57adc858dfe1b5babac7af). That revision passed 4 of 21. Comparing final labels alone can hide two equally withheld results, so pytest separately exercises the underlying genotypes, all supported example patterns, rejected observations, report PDFs, client isolation and cleanup. See [expected controls](apps/api/data/sample_vcfs/sample_metadata.json).
-
-The benchmark places all 18 targets after one million simple synthetic records and requires exact target recovery on every pass. It reports the median of five reads after one warm-up for plain and gzip VCF. It excludes HTTP, fixture creation, interpretation and PDF rendering. The benchmark is a parser workload, not an estimate of clinical accuracy or production capacity.
-
-[CI](.github/workflows/ci.yml) checks Python, the standalone audit, PostgreSQL migrations and repeat seeding, plus a locked npm install, ESLint, TypeScript and a Next.js production build.
+The [published-example check](scripts/compare_published.py) projects five sites from each of two reference reports, then compares four example phenotype labels. It exposes exactly where an allele label cannot be compared. It does not run PharmCAT or estimate clinical accuracy. The separate [audit](scripts/audit_panel.py) preserves 21 checks from the review of [035a70b](https://github.com/rauni-rainy/pharmacogenomics-Eval/commit/035a70b163b90c3c3f57adc858dfe1b5babac7af). The optional benchmark reads one million simple synthetic records followed by 18 targets. It times only parsing with one warm-up and five measured runs per encoding.
 
 ### Optional browser regression
+
 
 The [Playwright check](scripts/browser_smoke.cjs) exercises the production client and real loopback API in public and local modes. It checks all four reports, a 390-pixel viewport, evidence lookup, upload, a PDF response, access from a second browser context and deletion. From the root, keep the Python environment active, free ports 8000 and 3194, and build with the default API URL.
 

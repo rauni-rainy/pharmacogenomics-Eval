@@ -115,11 +115,11 @@ function Workspace({ library, controls }: { library: Catalog, controls: Samples 
     </div>
     <p>Compare a marker list with a study, then add a sample to check which sites have usable observations.</p>
     <div className="selectors">
-      <label>Medication<select value={drug} onChange={e => choose(e.target.value)}>
+      <label>Medication<select aria-label="Medication" value={drug} onChange={e => choose(e.target.value)}>
         {!topic && <option value={drug}>Unknown topic</option>}
         {library.topics.map(t => <option key={t.drug} value={t.drug}>{t.drug} · {t.genes.join(" / ")}</option>)}
       </select></label>
-      <label>Sample<select value={sample} onChange={e => setSample(e.target.value)}>
+      <label>Sample<select aria-label="Sample" value={sample} onChange={e => setSample(e.target.value)}>
         <option value="">Marker list only</option>
         {local && <option value={initial}>Current local session</option>}
         {controls.samples.map(c => <option key={c.sample_key} value={c.sample_key}>Synthetic · {c.display_name}</option>)}
@@ -170,7 +170,7 @@ function Workspace({ library, controls }: { library: Catalog, controls: Samples 
             {site.genotype || (site.state === "inventory_only" ? "Included" : site.state.replaceAll("_"," "))}
           </span>
         </label>)}
-        {inventory !== null && <p className="small">{result.outside_topic} IDs outside this topic · {result.duplicates} duplicate entries</p>}
+        {inventory !== null && <p className="small">{result.outside_topic} {result.outside_topic === 1 ? "ID" : "IDs"} outside this topic · {result.duplicates} duplicate entries</p>}
         <h3 className={result.status==="incomplete" || result.status==="unresolved" ? "amber" : "teal"}>{statuses[result.status]}</h3>
         {result.patterns.map(p => <p key={p.gene}>{p.gene} · {p.pattern} · {p.phenotype}</p>)}
         {result.patterns.length > 0 && <p className="small">REF means reference bases at the tested sites. This pattern is an example, not a complete allele assignment.</p>}

@@ -62,7 +62,7 @@ async function check(browser, local) {
       await page.getByLabel("Marker IDs").fill("rs1799930, rs1799931, rs1799931, rs4244285");
       await page.getByRole("button", {name:"Apply marker list"}).click();
       await text("2 / 6");
-      await text(/1 IDs outside this topic/);
+      await text(/1 ID outside this topic/);
       const [download] = await Promise.all([
         page.waitForEvent("download"), page.getByRole("button", { name: "Export review" }).click(),
       ]);
@@ -71,8 +71,8 @@ async function check(browser, local) {
       assert.equal(review.duplicates, 1);
       assert.equal(review.observed, null);
       await page.getByRole("button",{name:"Reset to topic sites"}).click();
-      await page.getByLabel("Medication",{exact:true}).selectOption("Clopidogrel");
-      await page.getByLabel("Sample",{exact:true}).selectOption("complete");
+      await page.getByRole("combobox",{name:"Medication",exact:true}).selectOption("Clopidogrel");
+      await page.getByRole("combobox",{name:"Sample",exact:true}).selectOption("complete");
       await text("Example pattern available");
       await page.getByRole("checkbox", {name:"Include rs4986893"}).uncheck();
       await text(/Incomplete evidence/);

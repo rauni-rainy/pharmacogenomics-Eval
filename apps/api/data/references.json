@@ -1,0 +1,870 @@
+{
+  "schema_version": "reference-2",
+  "assembly": "GRCh38",
+  "dataset": "1000GENOMES:phase_3",
+  "ensembl_release": 116,
+  "gnomad_included": true,
+  "catalog_release": "pgx-evidence-1",
+  "catalog_digest": "74dbd6d1c407fc34c8f7bb4ff598248b6e0488e881d29ea9fc38e14c6a9c313f",
+  "panel_digest": "4646f706a2bd1f3fd364f5d5a623bf82a9cf5c29fe54196b46cc45fe2c91fe87",
+  "variants": {
+    "rs1041983": {
+      "gene": "NAT2",
+      "coordinate": "8:18400285:C>T",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "C",
+        "T"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 419,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 307,
+          "an": 1006
+        },
+        "EAS": {
+          "ac": 443,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "8-18400285-C-T",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 54628,
+            "an": 151828
+          },
+          "sas": {
+            "ac": 2102,
+            "an": 4808
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 479746,
+            "an": 1460778
+          },
+          "sas": {
+            "ac": 36886,
+            "an": 86088
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs1057910": {
+      "gene": "CYP2C9",
+      "coordinate": "10:94981296:A>C",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "A",
+        "C",
+        "G"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 107,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 73,
+          "an": 1006
+        },
+        "EAS": {
+          "ac": 34,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "10-94981296-A-C",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 7516,
+            "an": 152240
+          },
+          "sas": {
+            "ac": 551,
+            "an": 4828
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 94818,
+            "an": 1461650
+          },
+          "sas": {
+            "ac": 9478,
+            "an": 86258
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs1142345": {
+      "gene": "TPMT",
+      "coordinate": "6:18130687:T>G",
+      "in_topic_catalog": false,
+      "status": "alt_not_observed",
+      "ensembl_alleles": [
+        "T",
+        "A",
+        "C",
+        "G"
+      ],
+      "cohorts": {
+        "SAS": null,
+        "EUR": null,
+        "EAS": null
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "6-18130687-T-G",
+        "status": "not_found",
+        "genome": null,
+        "exome": null
+      },
+      "allele_warnings": [
+        "Configured alt G was not observed in 1000G Phase 3 SAS/EUR/EAS; observed alternate allele(s): C",
+        "gnomAD v4 returned Variant not found for 6-18130687-T-G"
+      ]
+    },
+    "rs1208": {
+      "gene": "NAT2",
+      "coordinate": "8:18400806:G>A",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "G",
+        "A",
+        "C",
+        "T"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 623,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 565,
+          "an": 1006
+        },
+        "EAS": {
+          "ac": 968,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "8-18400806-G-A",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 91412,
+            "an": 151868
+          },
+          "sas": {
+            "ac": 3128,
+            "an": 4818
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 862387,
+            "an": 1458914
+          },
+          "sas": {
+            "ac": 55345,
+            "an": 85722
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs12248560": {
+      "gene": "CYP2C19",
+      "coordinate": "10:94761900:C>T",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "C",
+        "A",
+        "T"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 133,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 225,
+          "an": 1006
+        },
+        "EAS": {
+          "ac": 15,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "10-94761900-C-T",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 30385,
+            "an": 151940
+          },
+          "sas": {
+            "ac": 785,
+            "an": 4820
+          }
+        },
+        "exome": null
+      },
+      "allele_warnings": []
+    },
+    "rs1799853": {
+      "gene": "CYP2C9",
+      "coordinate": "10:94942290:C>T",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "C",
+        "A",
+        "T"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 34,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 125,
+          "an": 1006
+        },
+        "EAS": {
+          "ac": 1,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "10-94942290-C-T",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 13400,
+            "an": 152164
+          },
+          "sas": {
+            "ac": 187,
+            "an": 4820
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 171842,
+            "an": 1461608
+          },
+          "sas": {
+            "ac": 4230,
+            "an": 86254
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs1799929": {
+      "gene": "NAT2",
+      "coordinate": "8:18400484:C>T",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "C",
+        "T"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 314,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 438,
+          "an": 1006
+        },
+        "EAS": {
+          "ac": 37,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "8-18400484-C-T",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 54182,
+            "an": 151552
+          },
+          "sas": {
+            "ac": 1471,
+            "an": 4794
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 596117,
+            "an": 1461166
+          },
+          "sas": {
+            "ac": 26587,
+            "an": 86172
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs1799930": {
+      "gene": "NAT2",
+      "coordinate": "8:18400593:G>A",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "G",
+        "A",
+        "C"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 352,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 284,
+          "an": 1006
+        },
+        "EAS": {
+          "ac": 258,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "8-18400593-G-A",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 41450,
+            "an": 151834
+          },
+          "sas": {
+            "ac": 1749,
+            "an": 4812
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 422623,
+            "an": 1460740
+          },
+          "sas": {
+            "ac": 30877,
+            "an": 85914
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs1799931": {
+      "gene": "NAT2",
+      "coordinate": "8:18400860:G>A",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "G",
+        "A",
+        "C"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 67,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 23,
+          "an": 1006
+        },
+        "EAS": {
+          "ac": 181,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "8-18400860-G-A",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 6297,
+            "an": 152212
+          },
+          "sas": {
+            "ac": 356,
+            "an": 4814
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 48617,
+            "an": 1439998
+          },
+          "sas": {
+            "ac": 5653,
+            "an": 81894
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs1800460": {
+      "gene": "TPMT",
+      "coordinate": "6:18138997:C>T",
+      "in_topic_catalog": false,
+      "status": "verified",
+      "ensembl_alleles": [
+        "C",
+        "A",
+        "T"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 4,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 28,
+          "an": 1006
+        },
+        "EAS": null
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "6-18138997-C-T",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 3933,
+            "an": 152312
+          },
+          "sas": {
+            "ac": 29,
+            "an": 4834
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 52612,
+            "an": 1459394
+          },
+          "sas": {
+            "ac": 561,
+            "an": 86232
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs1800462": {
+      "gene": "TPMT",
+      "coordinate": "6:18143724:C>G",
+      "in_topic_catalog": false,
+      "status": "verified",
+      "ensembl_alleles": [
+        "C",
+        "G"
+      ],
+      "cohorts": {
+        "SAS": null,
+        "EUR": {
+          "ac": 6,
+          "an": 1006
+        },
+        "EAS": null
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "6-18143724-C-G",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 309,
+            "an": 152254
+          },
+          "sas": {
+            "ac": 0,
+            "an": 4830
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 3142,
+            "an": 1461730
+          },
+          "sas": {
+            "ac": 0,
+            "an": 86256
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs1801279": {
+      "gene": "NAT2",
+      "coordinate": "8:18400194:G>A",
+      "in_topic_catalog": false,
+      "status": "verified",
+      "ensembl_alleles": [
+        "G",
+        "A"
+      ],
+      "cohorts": {
+        "SAS": null,
+        "EUR": {
+          "ac": 1,
+          "an": 1006
+        },
+        "EAS": null
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "8-18400194-G-A",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 3669,
+            "an": 152188
+          },
+          "sas": {
+            "ac": 1,
+            "an": 4824
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 3673,
+            "an": 1461002
+          },
+          "sas": {
+            "ac": 17,
+            "an": 86194
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs1801280": {
+      "gene": "NAT2",
+      "coordinate": "8:18400344:T>C",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "T",
+        "A",
+        "C"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 339,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 452,
+          "an": 1006
+        },
+        "EAS": {
+          "ac": 38,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "8-18400344-T-C",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 57876,
+            "an": 151670
+          },
+          "sas": {
+            "ac": 1629,
+            "an": 4800
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 620630,
+            "an": 1460862
+          },
+          "sas": {
+            "ac": 29744,
+            "an": 86144
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs4149056": {
+      "gene": "SLCO1B1",
+      "coordinate": "12:21178615:T>C",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "T",
+        "A",
+        "C"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 42,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 162,
+          "an": 1006
+        },
+        "EAS": {
+          "ac": 124,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "12-21178615-T-C",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 18320,
+            "an": 152204
+          },
+          "sas": {
+            "ac": 235,
+            "an": 4824
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 209991,
+            "an": 1452340
+          },
+          "sas": {
+            "ac": 4047,
+            "an": 86102
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs4244285": {
+      "gene": "CYP2C19",
+      "coordinate": "10:94781859:G>A",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "G",
+        "A",
+        "C",
+        "T"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 350,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 146,
+          "an": 1006
+        },
+        "EAS": {
+          "ac": 315,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "10-94781859-G-A",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 25442,
+            "an": 151494
+          },
+          "sas": {
+            "ac": 1588,
+            "an": 4780
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 209244,
+            "an": 1313152
+          },
+          "sas": {
+            "ac": 19359,
+            "an": 60616
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs4986893": {
+      "gene": "CYP2C19",
+      "coordinate": "10:94780653:G>A",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "G",
+        "A"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 12,
+          "an": 978
+        },
+        "EUR": null,
+        "EAS": {
+          "ac": 56,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "10-94780653-G-A",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 388,
+            "an": 152176
+          },
+          "sas": {
+            "ac": 24,
+            "an": 4824
+          }
+        },
+        "exome": {
+          "overall": {
+            "ac": 4362,
+            "an": 1461412
+          },
+          "sas": {
+            "ac": 293,
+            "an": 86240
+          }
+        }
+      },
+      "allele_warnings": []
+    },
+    "rs9923231": {
+      "gene": "VKORC1",
+      "coordinate": "16:31096368:C>T",
+      "in_topic_catalog": true,
+      "status": "verified",
+      "ensembl_alleles": [
+        "C",
+        "A",
+        "G",
+        "T"
+      ],
+      "cohorts": {
+        "SAS": {
+          "ac": 142,
+          "an": 978
+        },
+        "EUR": {
+          "ac": 390,
+          "an": 1006
+        },
+        "EAS": {
+          "ac": 892,
+          "an": 1008
+        }
+      },
+      "gnomad": {
+        "dataset": "gnomad_r4",
+        "variant_id": "16-31096368-C-T",
+        "status": "found",
+        "genome": {
+          "overall": {
+            "ac": 48520,
+            "an": 152092
+          },
+          "sas": {
+            "ac": 859,
+            "an": 4824
+          }
+        },
+        "exome": null
+      },
+      "allele_warnings": []
+    }
+  },
+  "pairs": [
+    {
+      "drug": "Clopidogrel",
+      "gene": "CYP2C19",
+      "level": "A",
+      "clinpgx_level": "1A",
+      "guideline_name": "CYP2C19 and Clopidogrel",
+      "guideline_url": "https://www.clinpgx.org/guideline/PA166251443"
+    },
+    {
+      "drug": "Ibuprofen",
+      "gene": "CYP2C9",
+      "level": "A",
+      "clinpgx_level": "1A",
+      "guideline_name": "CYP2C9 and NSAIDs",
+      "guideline_url": "https://www.clinpgx.org/guideline/PA166251464"
+    },
+    {
+      "drug": "Isoniazid",
+      "gene": "NAT2",
+      "level": "C",
+      "clinpgx_level": "1B",
+      "guideline_name": null,
+      "guideline_url": null
+    },
+    {
+      "drug": "Simvastatin",
+      "gene": "SLCO1B1",
+      "level": "A",
+      "clinpgx_level": "1A",
+      "guideline_name": "SLCO1B1, ABCG2, CYP2C9, and Statins",
+      "guideline_url": "https://www.clinpgx.org/guideline/PA166264281"
+    },
+    {
+      "drug": "Warfarin",
+      "gene": "CYP2C9",
+      "level": "A",
+      "clinpgx_level": "1A",
+      "guideline_name": "CYP2C9, VKORC1, CYP4F2 and Warfarin",
+      "guideline_url": "https://www.clinpgx.org/guideline/PA166251465"
+    },
+    {
+      "drug": "Warfarin",
+      "gene": "VKORC1",
+      "level": "A",
+      "clinpgx_level": "1A",
+      "guideline_name": "CYP2C9, VKORC1, CYP4F2 and Warfarin",
+      "guideline_url": "https://www.clinpgx.org/guideline/PA166251465"
+    }
+  ],
+  "retrieved": "2026-12-23T14:29:10+00:00",
+  "sha256": "73521518210cc543a6cdc5543cd3630270f6ff63e4289984e75573d8d4f1b969"
+}

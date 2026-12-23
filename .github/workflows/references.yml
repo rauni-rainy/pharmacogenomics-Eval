@@ -1,0 +1,55 @@
+name: Refresh public references
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"
+  push:
+    paths:
+      - ".github/workflows/references.yml"
+      - "scripts/sync_references.py"
+      - "apps/api/services/reference_sync.py"
+      - "apps/api/services/panel.py"
+      - "apps/api/data/evidence.json"
+      - "apps/api/data/references.json"
+permissions:
+  contents: read
+jobs:
+  verify-snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r apps/api/requirements.txt
+      - name: Validate committed snapshot offline
+        run: python scripts/sync_references.py --check
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    if: github.event_name != 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r apps/api/requirements.txt
+      - name: Sync Ensembl, CPIC, and gnomAD v4 snapshot
+        run: |
+          mkdir -p artifacts
+          python scripts/sync_references.py --out artifacts/references.json | tee artifacts/summary.txt
+          {
+            echo "## Public Reference Sync"
+            echo '```text'
+            cat artifacts/summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prakriti-public-references
+          path: |
+            artifacts/references.json
+            artifacts/summary.txt
+          if-no-files-found: error
+          retention-days: 30

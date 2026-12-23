@@ -4,6 +4,7 @@
 !main.py
 !data/release.py
 !data/evidence.json
+!data/references.json
 !db/**/*.py
 !db/**/*.mako
 !models/*.py

@@ -1,0 +1,88 @@
+[
+  {
+    "name": "pharmcat.example",
+    "url": "https://pharmcat.clinpgx.org/examples/pharmcat.example.report.html",
+    "version": "v3.4.0-52-g7f731cc8",
+    "data_version": "2026-12-16-15-25",
+    "entries": {
+      "rs4986893": {
+        "pos": 94780653,
+        "gt": "GG",
+        "ref": "G"
+      },
+      "rs4244285": {
+        "pos": 94781859,
+        "gt": "GG",
+        "ref": "G"
+      },
+      "rs12248560": {
+        "pos": 94761900,
+        "gt": "CC",
+        "ref": "C"
+      },
+      "rs1799853": {
+        "pos": 94942290,
+        "gt": "CC",
+        "ref": "C"
+      },
+      "rs1057910": {
+        "pos": 94981296,
+        "gt": "AA",
+        "ref": "A"
+      }
+    },
+    "genes": {
+      "CYP2C19": {
+        "label": "*38/*38",
+        "phenotype": "Normal Metabolizer"
+      },
+      "CYP2C9": {
+        "label": "*1/*1",
+        "phenotype": "Normal Metabolizer"
+      }
+    }
+  },
+  {
+    "name": "pharmcat.example2",
+    "url": "https://pharmcat.clinpgx.org/examples/pharmcat.example2.report.html",
+    "version": "v3.4.0-52-g7f731cc8",
+    "data_version": "2026-12-16-15-25",
+    "entries": {
+      "rs4986893": {
+        "pos": 94780653,
+        "gt": "GG",
+        "ref": "G"
+      },
+      "rs4244285": {
+        "pos": 94781859,
+        "gt": "AA",
+        "ref": "G"
+      },
+      "rs12248560": {
+        "pos": 94761900,
+        "gt": "CC",
+        "ref": "C"
+      },
+      "rs1799853": {
+        "pos": 94942290,
+        "gt": "CC",
+        "ref": "C"
+      },
+      "rs1057910": {
+        "pos": 94981296,
+        "gt": "AA",
+        "ref": "A"
+      }
+    },
+    "genes": {
+      "CYP2C19": {
+        "label": "*2/*2",
+        "phenotype": "Poor Metabolizer"
+      },
+      "CYP2C9": {
+        "label": "*1/*1",
+        "phenotype": "Normal Metabolizer"
+      }
+    }
+  }
+]

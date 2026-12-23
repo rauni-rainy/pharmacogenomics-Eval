@@ -94,7 +94,7 @@ jobs:
       - run: npm run build
 
   demo:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     env:
       PRAKRITI_DEMO_PORT: "3194"

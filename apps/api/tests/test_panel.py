@@ -92,7 +92,7 @@ def test_paste_inventory_only_no_genotype_inference(api):
 def test_empty_list_is_not_full_and_sample_data_can_only_be_removed(api):
     body = {"session_id":"complete", "drug":"Clopidogrel"}
     full = api.post("/panel/review", json=body).json()
-    assert full["patterns"][0]["pattern"] == "*1/*2"
+    assert full["patterns"][0]["pattern"] == "REF/*2"
     empty = api.post("/panel/review", json={**body,"markers":[]}).json()
     assert empty["observed"] == empty["included"] == 0
     assert not empty["patterns"] and all(s["state"] == "excluded" for s in empty["sites"])

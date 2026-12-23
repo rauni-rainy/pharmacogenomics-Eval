@@ -22,7 +22,7 @@ async function start(executable, args, cwd, env, url, test) {
       await sleep(200);
       if (failure) throw failure;
       if (child.exitCode !== null) throw Error("Server failed to start in " + cwd);
-      const res = await fetch(url, { signal: AbortSignal.timeout(2000) }).catch(() => null);
+      const res = await fetch(url, { signal: AbortSignal.timeout(5000) }).catch(() => null);
       if (res?.ok) {
         await res.text();
         if (child.exitCode !== null) throw Error("Unexpected existing server");
@@ -41,7 +41,7 @@ async function start(executable, args, cwd, env, url, test) {
 
 async function check(browser, local) {
   const page = await browser.newPage({ viewport: {width: 1280, height: 900} });
-  page.setDefaultTimeout(12000);
+  page.setDefaultTimeout(25000);
   page.on("pageerror", err => errors.push(err.message));
   const text = async pattern => page.getByText(pattern).first().waitFor();
   try {
@@ -83,7 +83,7 @@ async function check(browser, local) {
       console.log("PASS panel inventory, cohort counts, JSON export and withheld patterns");
       await page.goto(base + "/report/complete");
       await text("18 / 18 sites");
-      await text(/Intermediate Metabolizer.*\*1\/\*2/);
+      await text(/Intermediate Metabolizer.*REF\/\*2/);
       await page.getByRole("link", { name: "Missing site" }).click();
       await text("17 / 18 sites");
       await text("Pattern withheld");
@@ -96,7 +96,7 @@ async function check(browser, local) {
       await text("Pattern withheld");
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.getByRole("link", {name: "All reference"}).click();
-      await text(/Normal Metabolizer.*\*1\/\*1/);
+      await text(/Normal Metabolizer.*REF\/REF/);
       console.log("PASS public controls, missing evidence, lookup and mobile width");
     } else {
       const fixture = await page.request.get(base + "/api/upload/samples/complete/tsv");

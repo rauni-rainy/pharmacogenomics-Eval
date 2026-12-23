@@ -6,7 +6,7 @@
       "sample_key": "complete",
       "observed": 18,
       "patterns": {
-        "CYP2C19": "*1/*2",
+        "CYP2C19": "REF/*2",
         "CYP2C9": "*2/*2"
       }
     },
@@ -30,8 +30,8 @@
       "sample_key": "reference",
       "observed": 18,
       "patterns": {
-        "CYP2C19": "*1/*1",
-        "CYP2C9": "*1/*1"
+        "CYP2C19": "REF/REF",
+        "CYP2C9": "REF/REF"
       }
     }
   ]

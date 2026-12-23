@@ -173,6 +173,7 @@ function Workspace({ library, controls }: { library: Catalog, controls: Samples 
         {inventory !== null && <p className="small">{result.outside_topic} IDs outside this topic · {result.duplicates} duplicate entries</p>}
         <h3 className={result.status==="incomplete" || result.status==="unresolved" ? "amber" : "teal"}>{statuses[result.status]}</h3>
         {result.patterns.map(p => <p key={p.gene}>{p.gene} · {p.pattern} · {p.phenotype}</p>)}
+        {result.patterns.length > 0 && <p className="small">REF means reference bases at the tested sites. This pattern is an example, not a complete allele assignment.</p>}
         <p>{result.limit}</p>
         {sample && <Link className="textlink" href={"/report/" + encodeURIComponent(sample)}>Open original report →</Link>}
       </section>

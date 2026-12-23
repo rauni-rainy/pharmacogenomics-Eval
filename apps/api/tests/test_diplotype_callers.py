@@ -28,17 +28,17 @@ def panel(changes, style="vcf"):
 
 # CPIC CYP2C19 Table 1 (PMC9287492) and CYP2C9 Table 1 (PMC8080882).
 @pytest.mark.parametrize("gene,changes,pattern,label", [
-    ("CYP2C19", {}, "*1/*1", "normal"),
-    ("CYP2C19", {"rs4244285":"0/1"}, "*1/*2", "intermediate"),
+    ("CYP2C19", {}, "REF/REF", "normal"),
+    ("CYP2C19", {"rs4244285":"0/1"}, "REF/*2", "intermediate"),
     ("CYP2C19", {"rs4244285":"1/1"}, "*2/*2", "poor"),
-    ("CYP2C19", {"rs4986893":"0/1"}, "*1/*3", "intermediate"),
+    ("CYP2C19", {"rs4986893":"0/1"}, "REF/*3", "intermediate"),
     ("CYP2C19", {"rs4986893":"1/1"}, "*3/*3", "poor"),
-    ("CYP2C19", {"rs12248560":"0/1"}, "*1/*17", "rapid"),
+    ("CYP2C19", {"rs12248560":"0/1"}, "REF/*17", "rapid"),
     ("CYP2C19", {"rs12248560":"1/1"}, "*17/*17", "ultra_rapid"),
-    ("CYP2C9", {}, "*1/*1", "normal"),
-    ("CYP2C9", {"rs1799853":"0/1"}, "*1/*2", "intermediate"),
+    ("CYP2C9", {}, "REF/REF", "normal"),
+    ("CYP2C9", {"rs1799853":"0/1"}, "REF/*2", "intermediate"),
     ("CYP2C9", {"rs1799853":"1/1"}, "*2/*2", "intermediate"),
-    ("CYP2C9", {"rs1057910":"0/1"}, "*1/*3", "intermediate"),
+    ("CYP2C9", {"rs1057910":"0/1"}, "REF/*3", "intermediate"),
     ("CYP2C9", {"rs1057910":"1/1"}, "*3/*3", "poor"),
 ])
 def test_published_examples(gene, changes, pattern, label):

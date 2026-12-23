@@ -5,3 +5,4 @@ from .analysis_session import AnalysisSession
 from .pharmgkb_annotation import PharmGKBAnnotation
 from .ancestry_aim import AncestryAim
 from .pharmgkb_cache import PharmGKBCache
+from .evidence_release import EvidenceRelease

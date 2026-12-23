@@ -1,0 +1,292 @@
+{
+  "release": "pgx-evidence-1",
+  "topics": [
+    {
+      "drug": "Isoniazid",
+      "category": "Tuberculosis",
+      "source": "PMC11948353",
+      "citation": "Thomas et al. · 2025 · Indian TB study",
+      "scope": "Six NAT2 sites compared in the study",
+      "markers": [
+        "rs1041983",
+        "rs1801280",
+        "rs1799929",
+        "rs1799930",
+        "rs1208",
+        "rs1799931"
+      ],
+      "context": "NAT2 helps metabolize isoniazid. This study compared six variants in tuberculosis cohorts from southern and western India.",
+      "limit": "Marker coverage cannot resolve NAT2 haplotypes, acetylator status or liver injury risk."
+    },
+    {
+      "drug": "Clopidogrel",
+      "category": "Antiplatelet therapy",
+      "source": "PMC9287492",
+      "citation": "CPIC · 2022 · Clopidogrel",
+      "scope": "Prakriti CYP2C19 example panel",
+      "markers": [
+        "rs4244285",
+        "rs4986893",
+        "rs12248560"
+      ],
+      "context": "CYP2C19 helps convert clopidogrel into its active form. CPIC discusses the effect of CYP2C19 variation on that process.",
+      "limit": "This three-site example cannot establish a clinical diplotype or predict antiplatelet response."
+    },
+    {
+      "drug": "Ibuprofen",
+      "category": "Pain and inflammation",
+      "source": "PMC8080882",
+      "citation": "CPIC · 2020 · NSAIDs",
+      "scope": "Prakriti CYP2C9 example panel",
+      "markers": [
+        "rs1799853",
+        "rs1057910"
+      ],
+      "context": "CYP2C9 contributes to the metabolism of ibuprofen. The guideline reviews differences in drug exposure across CYP2C9 genotypes.",
+      "limit": "This two-site example leaves other variants and clinical factors unevaluated."
+    },
+    {
+      "drug": "Warfarin",
+      "category": "Anticoagulation",
+      "source": "PMC5546947",
+      "citation": "CPIC · 2017 · Warfarin",
+      "scope": "Selected CYP2C9 and VKORC1 sites",
+      "markers": [
+        "rs1799853",
+        "rs1057910",
+        "rs9923231"
+      ],
+      "context": "Warfarin research considers variation in multiple genes alongside clinical factors. Here you can check which of two genes a panel represents.",
+      "limit": "Other factors such as CYP4F2, additional CYP2C9 alleles and clinical measurements are outside this comparison. No dose is calculated."
+    },
+    {
+      "drug": "Simvastatin",
+      "category": "Lipid management",
+      "source": "PMC9213083",
+      "citation": "ODYSSEY OUTCOMES analysis · 2022 · Background",
+      "scope": "Selected SLCO1B1 marker",
+      "markers": [
+        "rs4149056"
+      ],
+      "context": "The paper reviews the association of SLCO1B1 rs4149056 with muscle symptoms during simvastatin use. The trial analysis itself focused on other statins.",
+      "limit": "One site cannot establish full transporter function or predict muscle symptoms."
+    }
+  ],
+  "exac": {
+    "source": "PMC6200732",
+    "citation": "ExAC comparison groups · Table 1 · 2018",
+    "cohorts": [
+      {
+        "id": "SAS",
+        "label": "South Asian",
+        "n": 8256
+      },
+      {
+        "id": "NFE",
+        "label": "Non-Finnish European",
+        "n": 33370
+      },
+      {
+        "id": "EAS",
+        "label": "East Asian",
+        "n": 4327
+      }
+    ],
+    "rows": [
+      {
+        "rsid": "rs1799930",
+        "allele": "A",
+        "frequencies": {
+          "SAS": 0.36,
+          "NFE": 0.29,
+          "EAS": 0.25
+        }
+      },
+      {
+        "rsid": "rs1799931",
+        "allele": "A",
+        "frequencies": {
+          "SAS": 0.08,
+          "NFE": 0.03,
+          "EAS": 0.15
+        }
+      },
+      {
+        "rsid": "rs4244285",
+        "allele": "A",
+        "frequencies": {
+          "SAS": 0.34,
+          "NFE": 0.15,
+          "EAS": 0.31
+        }
+      },
+      {
+        "rsid": "rs4986893",
+        "allele": "A",
+        "frequencies": {
+          "SAS": 0.004,
+          "NFE": 0,
+          "EAS": 0.07
+        }
+      },
+      {
+        "rsid": "rs1799853",
+        "allele": "T",
+        "frequencies": {
+          "SAS": 0.05,
+          "NFE": 0.13,
+          "EAS": 0.00035
+        }
+      },
+      {
+        "rsid": "rs1057910",
+        "allele": "C",
+        "frequencies": {
+          "SAS": 0.11,
+          "NFE": 0.07,
+          "EAS": 0.034
+        }
+      },
+      {
+        "rsid": "rs4149056",
+        "allele": "C",
+        "frequencies": {
+          "SAS": 0.05,
+          "NFE": 0.16,
+          "EAS": 0.13
+        }
+      },
+      {
+        "rsid": "rs9923231",
+        "allele": "T",
+        "frequencies": {
+          "SAS": 0.2,
+          "NFE": 0.4,
+          "EAS": 0.95
+        }
+      }
+    ]
+  },
+  "india": {
+    "source": "PMC4785517",
+    "citation": "Andhra Pradesh study · Table 3 · 2014",
+    "groups": [
+      "Reddy",
+      "Sugali",
+      "Balija",
+      "Muslim",
+      "Mala",
+      "Madiga"
+    ],
+    "rows": [
+      {
+        "rsid": "rs1799929",
+        "allele": "T",
+        "counts": [
+          [
+            22,
+            18,
+            6
+          ],
+          [
+            12,
+            14,
+            1
+          ],
+          [
+            17,
+            11,
+            6
+          ],
+          [
+            21,
+            16,
+            6
+          ],
+          [
+            22,
+            19,
+            4
+          ],
+          [
+            10,
+            6,
+            1
+          ]
+        ]
+      },
+      {
+        "rsid": "rs1799930",
+        "allele": "A",
+        "counts": [
+          [
+            17,
+            20,
+            9
+          ],
+          [
+            9,
+            12,
+            6
+          ],
+          [
+            16,
+            15,
+            3
+          ],
+          [
+            15,
+            18,
+            10
+          ],
+          [
+            21,
+            16,
+            8
+          ],
+          [
+            6,
+            9,
+            2
+          ]
+        ]
+      },
+      {
+        "rsid": "rs1799931",
+        "allele": "A",
+        "counts": [
+          [
+            42,
+            4,
+            0
+          ],
+          [
+            25,
+            2,
+            0
+          ],
+          [
+            32,
+            2,
+            0
+          ],
+          [
+            38,
+            4,
+            1
+          ],
+          [
+            36,
+            9,
+            0
+          ],
+          [
+            13,
+            4,
+            0
+          ]
+        ]
+      }
+    ]
+  }
+}

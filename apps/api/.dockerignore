@@ -1,0 +1,15 @@
+**
+!requirements.txt
+!alembic.ini
+!main.py
+!data/release.py
+!data/evidence.json
+!db/**/*.py
+!db/**/*.mako
+!models/*.py
+!services/*.py
+!routers/*.py
+**/__pycache__/
+**/*.vcf*
+**/*.tsv
+**/.env*

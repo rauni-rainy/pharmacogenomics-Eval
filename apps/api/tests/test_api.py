@@ -50,7 +50,8 @@ def test_sample_formats_and_pdf(key):
 def test_context_is_independent():
     results = [analyze(BytesIO(sample_text(k).encode())).comparisons for k in SAMPLES]
     assert all(rows == results[0] for rows in results)
-    assert [row.cohorts[0].frequency for row in results[0]] == [0.34, 0.004, 0.05]
+    sas = {r.rsid: next(c.frequency for c in r.cohorts if c.id == "SAS") for r in results[0]}
+    assert (sas["rs4244285"], sas["rs4986893"], sas["rs1799853"]) == (0.34, 0.004, 0.05)
 
 
 def test_public_mode():
@@ -106,7 +107,7 @@ def test_failure_and_expiry(monkeypatch):
     with TestClient(app) as c:
         for crash in (False, True):
             if crash:
-                def fail(_):
+                def fail(_, **kwargs):
                     raise RuntimeError("private exception")
                 monkeypatch.setattr(upload, "analyze", fail)
             sid = start(c,b"bad")

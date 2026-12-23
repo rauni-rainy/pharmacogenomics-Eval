@@ -6,15 +6,14 @@ from routers.upload import owned
 from services.analysis_pipeline import Report, demo_report
 from services.pdf_generator import generate_pdf
 from services.samples import SAMPLES
+from services.panel_review import review
 
 router = APIRouter()
-# Exact educational literature links, never individual drug safety judgments.
-TOPICS = {"clopidogrel": "CYP2C19", "ibuprofen": "CYP2C9"}
 
 
 async def resolve(sid: str, request: Request) -> Report:
     if sid in SAMPLES:
-        return await run_in_threadpool(demo_report, sid)
+        return await run_in_threadpool(demo_report, sid, catalog=request.app.state.library)
     job = owned(request, sid)
     if job.status == "error":
         raise HTTPException(422, "Analysis failed")
@@ -31,7 +30,7 @@ async def report(session_id: str, request: Request):
 @router.get("/{session_id}/pdf")
 async def pdf(session_id: str, request: Request):
     result = await resolve(session_id, request)
-    data = await run_in_threadpool(generate_pdf, result)
+    data = await run_in_threadpool(generate_pdf, result, catalog=request.app.state.library)
     return Response(data, media_type="application/pdf",
                     headers={"Content-Disposition": 'attachment; filename="prakriti-evidence.pdf"'})
 
@@ -44,14 +43,17 @@ class MedCheckRequest(BaseModel):
 @router.post("/medication-check")
 async def check(body: MedCheckRequest, request: Request):
     result = await resolve(body.session_id, request)
-    genes = {g.gene: g for g in result.gene_results}
+    library = request.app.state.library
     items = []
     for term in body.medications:
         if not term.strip() or len(term) > 80:
             raise HTTPException(422, "Invalid topic")
-        item = genes.get(TOPICS.get(term.strip().casefold()))
-        state = ("unsupported" if not item else "insufficient_evidence"
-                 if item.status != "panel_pattern" else "reference_only")
-        items.append({"query": term, "state": state, "gene": item.gene if item else None,
-                      "source": item.source if item else None})
+        topic = library.lookup(term)
+        if topic is None:
+            items.append(dict(query=term, state="unsupported", gene=None, source=None))
+            continue
+        evidence = review(library, topic, None, result)
+        state = "reference_only" if evidence["status"] == "example_pattern" else "insufficient_evidence"
+        items.append(dict(query=term, state=state, gene=" / ".join(topic.genes),
+                          source=topic.url, drug=topic.drug, coverage=evidence["status"]))
     return {"items": items, "message": "Reference lookup only. Medication safety was not assessed."}

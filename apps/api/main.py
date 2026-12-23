@@ -6,7 +6,8 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from routers import report, upload
+from routers import panel, report, upload
+from services.evidence import BUNDLED
 
 
 async def sweep(app):
@@ -17,6 +18,13 @@ async def sweep(app):
 
 @asynccontextmanager
 async def lifespan(app):
+    if app.state.storage == "postgres":
+        from data.release import read_release
+        from db.database import engine
+        try:
+            app.state.library = await read_release()
+        finally:
+            await engine.dispose()
     task = asyncio.create_task(sweep(app))
     try:
         yield
@@ -27,12 +35,17 @@ async def lifespan(app):
         app.state.jobs.clear()
 
 
-def create_app(local_token=""):
+def create_app(local_token="", *, storage="bundled"):
+    if storage not in ("bundled", "postgres"):
+        raise ValueError("Unknown evidence storage mode")
     api = FastAPI(title="Prakriti evidence explorer", lifespan=lifespan)
+    api.state.storage = storage
+    api.state.library = BUNDLED if storage == "bundled" else None
     api.state.jobs = {}
     api.state.local_token = local_token
     api.include_router(upload.router, prefix="/upload")
     api.include_router(report.router, prefix="/report")
+    api.include_router(panel.router, prefix="/panel")
     if local_token:
         if len(local_token) < 32 or not local_token.isascii() or any(c.isspace() for c in local_token):
             raise ValueError("PRAKRITI_LOCAL_TOKEN must be at least 32 ASCII characters without spaces")
@@ -52,10 +65,11 @@ def create_app(local_token=""):
 
     @api.get("/health")
     def health():
-        return {"status": "ok", "service": "prakriti-api"}
+        return {"status": "ok", "service": "prakriti-api", "storage": storage, "release": api.state.library.release}
 
     return api
 
 
 # Explicit process configuration only. Never activate uploads from a checked-out .env.
-app = create_app(os.environ.get("PRAKRITI_LOCAL_TOKEN", ""))
+app = create_app(os.environ.get("PRAKRITI_LOCAL_TOKEN", ""),
+                 storage=os.environ.get("PRAKRITI_EVIDENCE", "bundled"))

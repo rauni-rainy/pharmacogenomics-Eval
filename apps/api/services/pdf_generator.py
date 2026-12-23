@@ -6,9 +6,11 @@ from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
 
 from services.analysis_pipeline import Report
+from services.evidence import BUNDLED
+from services.panel_review import review
 
 
-def generate_pdf(report: Report) -> bytes:
+def generate_pdf(report: Report, *, catalog=BUNDLED) -> bytes:
     output = BytesIO()
     canvas = Canvas(output, pagesize=A4)
     canvas.setTitle("Prakriti | Educational evidence report")
@@ -51,7 +53,17 @@ def generate_pdf(report: Report) -> bytes:
             line(f"{obs.rsid}   {obs.position}   {obs.ref}>{obs.alt}   {obs.genotype or '-'}   {obs.state}")
         if item.source:
             line(item.source)
-    if y < 225:
+    page()
+    line("Medication evidence  /  " + catalog.release, True)
+    line("Counts cover selected study sites only. No dose or medication safety was evaluated.")
+    for topic in catalog.topics:
+        item = review(catalog, topic, None, report)
+        y -= 7
+        line(f"{topic.drug}   {' / '.join(topic.genes)}   {item['observed']}/{item['total']} observed", True)
+        line(topic.scope + "  /  " + item["status"].replace("_", " "))
+        line(topic.limit)
+        line(topic.url)
+    if y < 335:
         page()
     y -= 12
     line("Published test allele frequencies   /   Reference cohorts only", True)

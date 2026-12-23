@@ -1,304 +1,168 @@
-import json
-import os
-import uuid
-import hashlib
-import aiofiles
-from pathlib import Path
+"""Public controls plus opt-in, bounded local uploads for a single process."""
+import asyncio
+import secrets
+import time
+from dataclasses import dataclass, field
+from io import BytesIO
+from typing import Literal
+from uuid import UUID, uuid4
 
-from fastapi import APIRouter, UploadFile, File, BackgroundTasks, HTTPException, Depends
-from pydantic import BaseModel
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel, Field
 
-from db.database import get_db
-from models.analysis_session import AnalysisSession
-from services.file_parsers import FileTypeDetector
-from services.analysis_pipeline import run_full_analysis
+from services.analysis_pipeline import Report, analyze
+from services.samples import SAMPLES, sample_text
 
 router = APIRouter()
+local = APIRouter()
+PART = 5 * 1024 * 1024
+MAX_FILE = 32 * 1024 * 1024
+TTL = 15 * 60
+CAPACITY = 6
 
-TEMP_DIR = os.path.join(os.environ.get("TEMP", "/tmp"), "prakriti")
-os.makedirs(TEMP_DIR, exist_ok=True)
-
-# Location of pre-generated sample VCFs + metadata
-SAMPLE_VCF_DIR = Path(__file__).resolve().parent.parent / "data" / "sample_vcfs"
-SAMPLE_META_FILE = SAMPLE_VCF_DIR / "sample_metadata.json"
-
-# Valid sample keys → filenames
-SAMPLE_KEYS: dict[str, str] = {
-    "high_risk_sa": "sample_high_risk_sa.vcf",
-    "standard_sa":  "sample_standard_sa.vcf",
-    "normal":       "sample_normal.vcf",
-}
-
-
-def _load_sample_metadata() -> dict:
-    """Load sample_metadata.json, return empty dict on missing file."""
-    if SAMPLE_META_FILE.exists():
-        return json.loads(SAMPLE_META_FILE.read_text(encoding="utf-8"))
-    return {"samples": []}
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# POST /upload/init  — initialize chunked upload
-# ─────────────────────────────────────────────────────────────────────────────
-
-class InitUploadRequest(BaseModel):
-    filename: str
-    fileSize: int
-    fileType: str
-    totalChunks: int
-
-@router.post("/init")
-async def init_upload(body: InitUploadRequest):
-    session_uuid = str(uuid.uuid4())
-    session_dir = os.path.join(TEMP_DIR, session_uuid)
-    os.makedirs(session_dir, exist_ok=True)
-    
-    meta = {
-        "filename": body.filename,
-        "fileSize": body.fileSize,
-        "fileType": body.fileType,
-        "totalChunks": body.totalChunks,
-        "chunksReceived": 0
-    }
-    
-    with open(os.path.join(session_dir, "meta.json"), "w", encoding="utf-8") as f:
-        json.dump(meta, f)
-        
-    return {"uploadSessionId": session_uuid}
-
-# ─────────────────────────────────────────────────────────────────────────────
-# POST /upload/chunk  — receive a file chunk
-# ─────────────────────────────────────────────────────────────────────────────
-
-from fastapi import Form
-
-@router.post("/chunk")
-async def upload_chunk(
-    chunk: UploadFile = File(...),
-    chunkIndex: int = Form(...),
-    uploadSessionId: str = Form(...)
-):
-    session_dir = os.path.join(TEMP_DIR, uploadSessionId)
-    if not os.path.exists(session_dir):
-        raise HTTPException(status_code=404, detail="Upload session not found")
-        
-    meta_path = os.path.join(session_dir, "meta.json")
-    with open(meta_path, "r", encoding="utf-8") as f:
-        meta = json.load(f)
-        
-    chunk_path = os.path.join(session_dir, f"chunk_{chunkIndex:06d}")
-    async with aiofiles.open(chunk_path, "wb") as out_file:
-        while data := await chunk.read(1024 * 1024):
-            await out_file.write(data)
-            
-    meta["chunksReceived"] += 1
-    with open(meta_path, "w", encoding="utf-8") as f:
-        json.dump(meta, f)
-        
-    return {"received": True, "chunkIndex": chunkIndex}
-
-# ─────────────────────────────────────────────────────────────────────────────
-# POST /upload/finalize  — assemble chunks and start analysis
-# ─────────────────────────────────────────────────────────────────────────────
-
-class FinalizeUploadRequest(BaseModel):
-    uploadSessionId: str
-
-@router.post("/finalize")
-async def finalize_upload(
-    body: FinalizeUploadRequest,
-    background_tasks: BackgroundTasks,
-    db: AsyncSession = Depends(get_db)
-):
-    session_uuid = body.uploadSessionId
-    session_dir = os.path.join(TEMP_DIR, session_uuid)
-    
-    if not os.path.exists(session_dir):
-        raise HTTPException(status_code=404, detail="Upload session not found")
-        
-    meta_path = os.path.join(session_dir, "meta.json")
-    with open(meta_path, "r", encoding="utf-8") as f:
-        meta = json.load(f)
-        
-    if meta["chunksReceived"] != meta["totalChunks"]:
-        raise HTTPException(status_code=400, detail=f"Missing chunks. Received {meta['chunksReceived']} of {meta['totalChunks']}")
-        
-    assembled_path = os.path.join(session_dir, f"assembled_{meta['filename']}")
-    sha256_hash = hashlib.sha256()
-    
-    # Assemble chunks
-    async with aiofiles.open(assembled_path, "wb") as out_file:
-        for i in range(meta["totalChunks"]):
-            chunk_path = os.path.join(session_dir, f"chunk_{i:06d}")
-            async with aiofiles.open(chunk_path, "rb") as in_file:
-                while data := await in_file.read(1024 * 1024):
-                    sha256_hash.update(data)
-                    await out_file.write(data)
-            os.remove(chunk_path) # Cleanup chunk after appending
-            
-    file_hash = sha256_hash.hexdigest()
-    
-    # Deduplication
-    stmt = select(AnalysisSession).where(
-        AnalysisSession.file_hash == file_hash,
-        AnalysisSession.status == "complete",
-    )
-    result = await db.execute(stmt)
-    existing = result.scalars().first()
-
-    if existing:
-        os.remove(assembled_path)
-        return {
-            "session_id": str(existing.id),
-            "status": "complete",
-            "file_type": existing.file_type,
-        }
-
-    # Detect file type
-    detector = FileTypeDetector()
-    file_type = detector.detect(assembled_path)
-
-    if file_type == "unknown":
-        os.remove(assembled_path)
-        raise HTTPException(
-            status_code=400,
-            detail="Unsupported file format. Please upload VCF or 23andMe raw data.",
-        )
-
-    # Create session record
-    analysis_session_uuid_obj = uuid.uuid4()
-    analysis_session_uuid = str(analysis_session_uuid_obj)
-    
-    new_session = AnalysisSession(
-        id=analysis_session_uuid_obj,
-        file_hash=file_hash,
-        file_type=file_type,
-        status="processing",
-    )
-    db.add(new_session)
-    await db.commit()
-
-    # Launch background analysis
-    background_tasks.add_task(run_full_analysis, analysis_session_uuid, assembled_path, file_type)
-
-    return {"session_id": analysis_session_uuid, "status": "processing", "file_type": file_type}
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# POST /upload/sample  — load a pre-generated synthetic VCF
-# ─────────────────────────────────────────────────────────────────────────────
-
-@router.post("/sample")
-async def upload_sample(
-    sample_type: str,
-    background_tasks: BackgroundTasks,
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Load a pre-generated synthetic VCF and run it through the same full
-    analysis pipeline as a real upload.  Returns the same
-    {"session_id", "status", "file_type"} envelope so the frontend can poll
-    /report/{session_id} identically.
-    """
-    sample_key = sample_type.strip().lower()
-
-    if sample_key not in SAMPLE_KEYS:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unknown sample key '{sample_key}'. "
-                   f"Valid options: {', '.join(SAMPLE_KEYS)}",
-        )
-
-    vcf_filename = SAMPLE_KEYS[sample_key]
-    vcf_path = SAMPLE_VCF_DIR / vcf_filename
-
-    if not vcf_path.exists():
-        raise HTTPException(
-            status_code=404,
-            detail=(
-                f"Sample file '{vcf_filename}' not found. "
-                "Run scripts/generate_sample_vcfs.py to generate sample data."
-            ),
-        )
-
-    # Use a deterministic hash so repeated clicks on the same sample reuse
-    # any existing completed session (same deduplication as real uploads).
-    file_hash = f"synthetic__{sample_key}"
-
-    stmt = select(AnalysisSession).where(
-        AnalysisSession.file_hash == file_hash,
-        AnalysisSession.status == "complete",
-    )
-    result = await db.execute(stmt)
-    existing = result.scalars().first()
-
-    if existing:
-        return {
-            "session_id": str(existing.id),
-            "status": "complete",
-            "file_type": "vcf",
-            "is_sample": True,
-            "sample_key": sample_key,
-            "display_name": _get_display_name(sample_key),
-        }
-
-    # Create a fresh analysis session
-    session_uuid_obj = uuid.uuid4()
-    session_uuid = str(session_uuid_obj)
-
-    new_session = AnalysisSession(
-        id=session_uuid_obj,
-        file_hash=file_hash,
-        file_type="vcf",
-        status="processing",
-    )
-    db.add(new_session)
-    await db.commit()
-
-    # Run through the *real* pipeline — no special-casing
-    background_tasks.add_task(
-        run_full_analysis,
-        session_uuid,
-        str(vcf_path),   # absolute path to pre-generated VCF
-        "vcf",
-        is_sample=True,
-        sample_key=sample_key,
-    )
-
-    return {
-        "session_id": session_uuid,
-        "status": "processing",
-        "file_type": "vcf",
-        "is_sample": True,
-        "sample_key": sample_key,
-        "display_name": _get_display_name(sample_key),
-    }
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# GET /upload/samples  — list available sample profiles
-# ─────────────────────────────────────────────────────────────────────────────
 
 @router.get("/samples")
-async def list_samples():
-    """Return metadata for all available sample profiles."""
-    meta = _load_sample_metadata()
-    # Enrich each entry with availability flag
-    for sample in meta.get("samples", []):
-        vcf_path = SAMPLE_VCF_DIR / sample["filename"]
-        sample["available"] = vcf_path.exists()
-    return meta
+def samples(request: Request):
+    return {"samples": [{"sample_key": k, "display_name": v[0], "description": v[1]}
+                        for k, v in SAMPLES.items()],
+            "uploads_enabled": bool(request.app.state.local_token)}
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Helpers
-# ─────────────────────────────────────────────────────────────────────────────
+@router.get("/samples/{key}/{fmt}")
+def download_sample(key: str, fmt: Literal["vcf", "tsv"]):
+    if key not in SAMPLES:
+        raise HTTPException(404, "Unknown example")
+    return Response(sample_text(key, fmt), media_type="text/plain",
+                    headers={"Content-Disposition": f'attachment; filename="synthetic-{key}.{fmt}"'})
 
-def _get_display_name(sample_key: str) -> str:
-    meta = _load_sample_metadata()
-    for s in meta.get("samples", []):
-        if s.get("sample_key") == sample_key:
-            return s.get("display_name", sample_key)
-    return sample_key
+
+@router.post("/sample")
+def select_sample(sample_type: str):
+    if sample_type not in SAMPLES:
+        raise HTTPException(400, "Unknown example")
+    return {"session_id": sample_type, "status": "complete", "is_sample": True}
+
+
+@dataclass
+class Job:
+    size: int
+    count: int
+    secret: str = field(default_factory=lambda: secrets.token_urlsafe(32))
+    expires: float = field(default_factory=lambda: time.monotonic() + TTL)
+    chunks: dict[int, bytes] = field(default_factory=dict)
+    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    status: str = "uploading"
+    report: Report | None = None
+
+
+def expire(app):
+    for sid, job in list(app.state.jobs.items()):
+        if not job.lock.locked() and job.expires <= time.monotonic():
+            app.state.jobs.pop(sid, None)
+
+
+def owned(request, sid):
+    expire(request.app)
+    job = request.app.state.jobs.get(sid)
+    cookie = request.cookies.get(f"prakriti_{sid}", "")
+    if not job or not cookie.isascii() or not secrets.compare_digest(cookie, job.secret):
+        raise HTTPException(404, "Local session unavailable or expired")
+    return job
+
+
+class Init(BaseModel):
+    fileSize: int = Field(gt=0, le=MAX_FILE, strict=True)
+    totalChunks: int = Field(gt=0, le=(MAX_FILE + PART - 1) // PART, strict=True)
+
+
+@local.post("/init")
+async def init(body: Init, request: Request, response: Response):
+    expected = request.app.state.local_token
+    supplied = request.headers.get("Authorization", "")
+    if not expected or not supplied.isascii() or not secrets.compare_digest(supplied, "Bearer " + expected):
+        raise HTTPException(403, "Local access key required")
+    if body.totalChunks != (body.fileSize + PART - 1) // PART:
+        raise HTTPException(400, "Unexpected chunk count")
+    expire(request.app)
+    if len(request.app.state.jobs) >= CAPACITY:
+        raise HTTPException(429, "Local session limit reached. Clear an earlier report or wait 15 minutes.")
+    sid = str(uuid4())
+    job = Job(body.fileSize, body.totalChunks)
+    request.app.state.jobs[sid] = job
+    response.set_cookie(f"prakriti_{sid}", job.secret, max_age=TTL, httponly=True,
+                        samesite="strict", secure=request.url.scheme == "https")
+    return {"uploadSessionId": sid}
+
+
+@local.put("/chunk/{session_id}/{index}")
+async def chunk(session_id: UUID, index: int, request: Request):
+    sid = str(session_id)
+    job = owned(request, sid)
+    if not 0 <= index < job.count:
+        raise HTTPException(400, "Invalid chunk index")
+    required = min(PART, job.size - index * PART)
+    async with job.lock:
+        if job.status != "uploading" or owned(request, sid) is not job:
+            raise HTTPException(409, "Upload no longer active")
+        buf = bytearray()
+        try:
+            async with asyncio.timeout(30):
+                async for part in request.stream():
+                    if len(buf) + len(part) > required:
+                        raise HTTPException(413, "Chunk too large")
+                    buf.extend(part)
+        except TimeoutError:
+            raise HTTPException(408, "Chunk timed out")
+        if len(buf) != required:
+            raise HTTPException(400, "Incomplete chunk")
+        if index in job.chunks and job.chunks[index] != buf:
+            raise HTTPException(409, "Conflicting chunk retry")
+        job.chunks[index] = bytes(buf)
+        return {"received": len(job.chunks), "chunkIndex": index}
+
+
+class Finalize(BaseModel):
+    uploadSessionId: UUID
+
+
+@local.post("/finalize")
+async def finalize(body: Finalize, request: Request):
+    sid = str(body.uploadSessionId)
+    job = owned(request, sid)
+    async with job.lock:
+        if owned(request, sid) is not job:
+            raise HTTPException(404, "Session expired")
+        if job.status == "error":
+            raise HTTPException(422, "Previous analysis failed. Start a new upload.")
+        if job.status == "uploading":
+            if set(job.chunks) != set(range(job.count)) or sum(map(len, job.chunks.values())) != job.size:
+                raise HTTPException(400, "Missing chunks")
+            job.status = "processing"
+            try:
+                with BytesIO(b"".join(job.chunks[i] for i in range(job.count))) as raw:
+                    job.chunks.clear()
+                    job.report = await run_in_threadpool(analyze, raw)
+                job.status = "complete"
+            except ValueError:
+                raise HTTPException(422, "Invalid or unsupported input. Check assembly, format and sample count.")
+            except Exception:
+                raise HTTPException(500, "Local analysis failed")
+            finally:
+                job.chunks.clear()
+                if not job.report:
+                    job.status = "error"
+        return {"session_id": sid, "status": job.status}
+
+
+@local.delete("/{session_id}")
+async def discard(session_id: UUID, request: Request, response: Response):
+    sid = str(session_id)
+    job = owned(request, sid)
+    async with job.lock:
+        request.app.state.jobs.pop(sid, None)
+        job.chunks.clear()
+        job.report = None
+        job.status = "deleted"
+    response.delete_cookie(f"prakriti_{sid}")
+    return {"status": "deleted"}

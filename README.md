@@ -1,81 +1,110 @@
-# Prakriti — South Asian Pharmacogenomics Platform
+# Prakriti
 
-Most pharmacogenomics tools were built for Western populations. That's not a criticism — it's just where the clinical research happened.
+**A synthetic pharmacogenomics evidence explorer with South Asian population context.** Remove one observation from a sample and see exactly why a result disappears. Inspect the original bases, download the source fixture and compare allele frequencies across three published cohorts.
 
-The PREPARE study, which proved that a 12-gene pharmacogenomics panel reduces adverse drug reactions by 30%, enrolled a cohort that was 97.7% European, Mediterranean, or Middle Eastern. The allele frequencies, metabolizer thresholds, and clinical guidelines in most PGx tools reflect that population.
+This is an educational software project. Use synthetic fixtures only. It has no clinical validation and provides no treatment, medication safety, dosing or ancestry assessment.
 
-India has 1.4 billion people with distinct genetic patterns. A few that matter clinically:
-- **CYP2C19\*3**, a loss-of-function allele affecting clopidogrel (heart) and antidepressant metabolism, appears at 4.5% frequency in South Asian populations vs 1.4% globally.
-- **HLA-B\*15:02**, which causes severe Stevens-Johnson syndrome with carbamazepine, is 8.5x more common in South Asian populations. The FDA mandates testing before prescribing carbamazepine in Asian patients. Most South Asian patients aren't tested.
-- **NAT2** slow acetylator status affects isoniazid metabolism — the primary drug for TB treatment. India has the highest TB burden globally. There is no consumer pharmacogenomics tool that surfaces this connection.
+## Try the central experiment
 
-I spent the last few months building Prakriti, a web platform that takes a VCF genomic file or 23andMe export and generates Drug Response Cards calibrated specifically against South Asian allele frequencies from gnomAD's SAS subset and the 1000 Genomes South Asian populations.
+After starting both services, open [the complete sample](http://127.0.0.1:3000/report/complete). Switch between the four controls and inspect the CYP2C19 evidence.
 
-## What It Does
+| Control | Accepted sites | CYP2C19 example | What changed |
+|---|---:|---|---|
+| Complete | 18/18 | `*1/*2` | One observed alternate base at rs4244285 |
+| Missing site | 17/18 | Withheld | rs4986893 is absent. The parser never fills it with a reference call. |
+| Unresolved phase | 18/18 | Withheld | Two changed sites exceed the model's scope even at full coverage. |
+| Reference panel | 18/18 | `*1/*1` | Each site has an explicit reference genotype. |
 
-- Runs diplotype calling on 9 pharmacogenes (CYP2C19, NAT2, HLA-B, CYP2D6, CYP2C9, VKORC1, TPMT, SLCO1B1, DPYD)
-- Cross-references CPIC guidelines and PharmGKB annotations
-- Calibrates interpretation against South Asian population frequencies
-- Generates a shareable physician-facing clinical summary
-- Flags the TB drug (isoniazid/NAT2) connection directly — something no existing tool does for this population
+The report evaluates two limited example models, CYP2C19 and CYP2C9. NAT2, TPMT, SLCO1B1, VKORC1 and an unverified synthetic HLA-B proxy show observations only. A coverage count includes the synthetic proxy. The [methods and evidence](CLINICAL_METHODOLOGY.md) explain the assumptions, sources and missing validation.
 
-## What It Isn't
+## Run locally
 
-A clinical diagnostic tool. It's an educational platform, and the disclaimer is prominent. The path to clinical-grade validation involves studies, regulatory pathways, and clinical expertise far beyond what a second-year student builds over a few months.
+Use Python 3.12 and Node.js 22 with npm. Install dependencies once. The demo then runs locally without a database, cloud key, external model or reference download. Leave `PRAKRITI_LOCAL_TOKEN` unset. The legacy `.env.example` is unnecessary for this demo.
 
-## About the Author
+In the repository root, create and activate a virtual environment. In PowerShell use `.\.venv\Scripts\Activate.ps1` after the first command in place of the POSIX activation line.
 
-I'm a B.Tech Biotechnology student at NIT Durgapur. I built this because the gap is real and the tools to start closing it exist. If you're working in precision medicine, health equity, or pharmacogenomics research and want to look at the methodology or the code, I'd genuinely appreciate the feedback.
-
----
-
-## Technical Architecture
-
-Prakriti employs an asynchronous, pipeline-driven architecture to ingest, parse, and translate genomics into clinical insights.
-
-- **Frontend:** Next.js 14 (App Router), Tailwind CSS, Framer Motion, Recharts
-- **Backend:** Python FastAPI, SQLAlchemy (asyncpg)
-- **Database:** PostgreSQL (Alembic Migrations)
-- **Bioinformatics:** `cyvcf2` (VCF parsing)
-- **AI Integration:** Google Gemini API (`google-generativeai`)
-
-## Pipeline Workflow
-
-```text
-[Upload VCF/CSV] -> [cyvcf2 Parser] -> [Ancestry Estimator]
-                                              |
-                                              v
-[Drug Response Cards] <- [SAS Calibrator] <- [Diplotype Caller]
-       |
-       v
-[Gemini LLM Summary] -> [CPIC/PharmGKB Database] -> [Medication Cross-Check]
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r apps/api/requirements-dev.txt
+cd apps/api
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-## Running Locally
+In a second terminal from the repository root, start the web app.
 
-1. **Set up Environment Variables:**
-   Rename `.env.example` to `.env` and insert your `GEMINI_API_KEY`.
-   ```bash
-   cp .env.example .env
-   ```
+```sh
+cd apps/web
+npm ci
+npm run dev -- --hostname 127.0.0.1
+```
 
-2. **Start Infrastructure:**
-   ```bash
-   docker-compose up -d
-   ```
+Open [Prakriti](http://127.0.0.1:3000), [API documentation](http://127.0.0.1:8000/docs) or the [missing-site JSON](http://127.0.0.1:8000/report/missing). The web app proxies `/api/*` to FastAPI. [Web setup](apps/web/README.md) covers the optional API base URL and production build.
 
-3. **Run Migrations & Seed DB:**
-   ```bash
-   cd apps/api
-   alembic upgrade head
-   python scripts/seed_cpic.py
-   python scripts/seed_gnomad_sas.py
-   ```
+## How the evidence flows
 
-4. **Start the Platform:**
-   - **Backend:** `uvicorn main:app --reload`
-   - **Frontend:** `cd apps/web && npm run dev`
+1. The [fixture generator](apps/api/services/samples.py) builds the same VCF and TSV records offered for download. No ignored genome files are required.
+2. The [parsers](apps/api/services/file_parsers.py) stream plain or gzip data, verify the declared assembly and match observations to a fixed [panel](apps/api/services/panel.py). Missing, rejected and explicit reference observations remain separate.
+3. The [pattern matcher](apps/api/services/diplotype_caller.py) returns a limited pattern, an indeterminate result with reasons, or coverage only.
+4. A [typed report](apps/api/services/analysis_pipeline.py) supplies the JSON API and PDF. The Next.js client validates JSON with Zod. The summary uses deterministic counts. The study table stays identical across samples.
 
-## Disclaimer
+The evidence lookup recognizes the exact topics `clopidogrel` and `ibuprofen` after trimming and case folding. The states are `reference_only`, `insufficient_evidence` and `unsupported`. No state means a medication is safe.
 
-This repository and its outputs are for **educational and research purposes only**. It does not constitute medical advice, diagnosis, or treatment. Pharmacogenomics results should be discussed with a qualified healthcare provider or clinical pharmacist before making any changes to prescribed medications.
+## Reproduce the checks
+
+From the repository root with the Python environment active, run the following.
+
+```sh
+python -m pytest -q
+python -I -S scripts/audit_panel.py
+python -I -S scripts/audit_panel.py --benchmark
+python scripts/generate_sample_vcfs.py --out demo-inputs
+```
+
+The audit preserves 21 checks from the review of [035a70b](https://github.com/rauni-rainy/pharmacogenomics-Eval/commit/035a70b163b90c3c3f57adc858dfe1b5babac7af). That revision passed 4 of 21. Comparing final labels alone can hide two equally withheld results, so pytest separately exercises the underlying genotypes, all supported example patterns, rejected observations, report PDFs, client isolation and cleanup. See [expected controls](apps/api/data/sample_vcfs/sample_metadata.json).
+
+The benchmark places all 18 targets after one million simple synthetic records and requires exact target recovery on every pass. It reports the median of five reads after one warm-up for plain and gzip VCF. It excludes HTTP, fixture creation, interpretation and PDF rendering. The benchmark is a parser workload, not an estimate of clinical accuracy or production capacity.
+
+[CI](.github/workflows/ci.yml) checks Python, the standalone audit, PostgreSQL migrations and repeat seeding, plus a locked npm install, ESLint, TypeScript and a Next.js production build.
+
+### Optional browser regression
+
+The [Playwright check](scripts/browser_smoke.cjs) exercises the production client and real loopback API in public and local modes. It checks all four reports, a 390-pixel viewport, evidence lookup, upload, a PDF response, access from a second browser context and deletion. From the root, keep the Python environment active, free ports 8000 and 3194, and build with the default API URL.
+
+```sh
+npm --prefix apps/web run build
+npm install --prefix scripts --no-save --package-lock=false playwright@1.60.0
+node scripts/node_modules/playwright/cli.js install chromium
+node scripts/browser_smoke.cjs
+```
+
+You can use a locally installed Chrome executable by setting `PRAKRITI_TEST_BROWSER` to its absolute path. The optional `PRAKRITI_TEST_PYTHON` variable selects a Python executable.
+
+## Optional local upload exercise
+
+Public mode exposes built-in examples only. For a local test, generate the synthetic files above. In the API terminal, set a random process variable before starting Uvicorn, then use the displayed key in the local upload form. Keep both servers bound to loopback and use one API worker.
+
+```powershell
+$env:PRAKRITI_LOCAL_TOKEN = python -c "import secrets; print(secrets.token_urlsafe(32))"
+Write-Output $env:PRAKRITI_LOCAL_TOKEN
+```
+
+The key enables upload initialization. A separate per-session HttpOnly cookie controls chunk writes, report reads, PDF generation and deletion. Uploads are limited to 32 MiB with 5 MiB chunks. The parser caps expansion at 256 MiB and each line at 1 MiB. Six jobs can exist in one process. Finalization clears buffered chunks even on analysis failure. Sessions expire 15 minutes after creation with periodic cleanup, or can be cleared earlier. Process restart loses the jobs.
+
+This mode lacks multi-user accounts, production access controls and a verified retention policy. Use only synthetic files. Local downloads, logs and any historical database records remain outside the in-memory cleanup. To disable local uploads, stop the server, run `Remove-Item Env:PRAKRITI_LOCAL_TOKEN` in that PowerShell terminal and restart it.
+
+## Optional research utilities
+
+The demo does not read the historical database or initialize these integrations. For a disposable PostgreSQL 16 database, use `docker compose up -d db` and set `DATABASE_URL` explicitly to the isolated database before running migrations or seeds. The compose development URL is `postgresql+asyncpg://prakriti:prakriti@127.0.0.1:5432/prakriti`. Avoid an existing database or volume containing unrelated data.
+
+```sh
+cd apps/api
+python -m alembic upgrade head
+cd ../..
+python scripts/seed_pgx_variants.py --dry-run --gene CYP2C19
+python scripts/seed_pgx_variants.py --gene CYP2C19
+```
+
+Both the database seed and the external variant lookup exclude the unverified HLA-B fixture, leaving 17 eligible records. The seed preserves other rows and rejects coordinate conflicts. The optional [source exporter](scripts/fetch_all_reference_data.py) writes new JSON snapshots for manual review. It has no role in generating results. The [comparison tool](scripts/validate_against_pharmcat.py) requires a separately reviewed, versioned manifest. No external concordance rate has been established.
+
+The previous report shape, persisted session IDs and background-job workflow are incompatible with this version. Upgrade the web and API together.

@@ -1,0 +1,15 @@
+export const DESIGN_TOKENS = {
+  bgBase: "#080C14",
+  bgSurface: "#0F1623",
+  bgRaised: "#1A2235",
+  border: "#1E2D45",
+  accentWarm: "#E8963A",
+  accentCool: "#3B8FDB",
+  phenotypeNormal: "#22C55E",
+  phenotypeIntermediate: "#F59E0B",
+  phenotypePoor: "#EF4444",
+  phenotypeUltra: "#A855F7",
+  textPrimary: "#F2EDE8",
+  textSecondary: "#7A8BA3",
+  textData: "#A8B4C2",
+};
